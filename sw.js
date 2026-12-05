@@ -1,7 +1,7 @@
 /* Keeps the app itself available offline. Your flights live in the browser's storage and in Dropbox,
    never in this cache. Dropbox and map tiles always go straight to the network. */
-const CACHE = "pg-logbook-v67";
-const SHELL = ["./", "./index.html", "./trim.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
+const CACHE = "pg-logbook-v68";
+const SHELL = ["./", "./index.html", "./trim.html", "./trim-loops.jpg", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

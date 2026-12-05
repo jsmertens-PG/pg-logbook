@@ -71,6 +71,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp table.vg { width: auto; margin: 6px 0 0; } #trimApp table.vg td, #trimApp table.vg th { padding: 3px 8px; text-align: center; } #trimApp table.vg td:first-child { font-weight: 600; }
 #trimApp .lpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin-top: 6px; }
 #trimApp .lpi { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; line-height: 1.3; }
+#trimApp .lpcap { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin-top: 6px; font-size: .9rem; }
+#trimApp .lpcap span { display: block; color: var(--muted); }
 #trimApp .lpc { display: inline-flex; align-items: center; gap: 4px; }
 #trimApp .stickyfig { position: sticky; top: var(--tnav, 56px); z-index: 20; background: var(--card, var(--surface)); padding-top: 8px; padding-bottom: 8px; box-shadow: 0 8px 14px -12px rgba(0,0,0,.35); }
 #trimApp .stickyfig .fig { height: clamp(220px, 36vw, 320px); }
@@ -248,9 +250,9 @@ function loopIcon(k,px=64){
   if(k===2){ // girth hitch (lark's head): collar across the top, one turn round the bar each side, the eye's legs out through the collar
     const xl=47,xr=73;
     backs+=back(`M${xl+1} ${bot(xl)} C${xl+2} ${bot(xl)+8} ${xl+11} ${bot(xl)+8} ${xl+12} ${yb(xl+12)}`)+back(`M${xr-1} ${bot(xr)} C${xr-2} ${bot(xr)+8} ${xr-11} ${bot(xr)+8} ${xr-12} ${yb(xr-12)}`);
-    fronts+=cord(`M57 22 C52 34 55 48 57 ${top(57)-6}`)+cord(`M63 22 C68 34 65 48 63 ${top(63)-6}`);
     fronts+=cord(`M${xl+3} ${top(xl)-4} C${xl-2} ${top(xl)} ${xl-1} ${bot(xl)-3} ${xl+1} ${bot(xl)}`)+cord(`M${xr-3} ${top(xr)-4} C${xr+2} ${top(xr)} ${xr+1} ${bot(xr)-3} ${xr-1} ${bot(xr)}`);
     fronts+=cord(`M${xl+3} ${top(xl)-4} C${xl+9} ${top(60)-12} ${xr-9} ${top(60)-12} ${xr-3} ${top(xr)-4}`,W+.6);
+    fronts+=cord(`M57 22 C52 34 55 48 57 ${top(57)-6}`)+cord(`M63 22 C68 34 65 48 63 ${top(63)-6}`);
   }else{ // eye round the bar: none = once, single = one extra turn, double = two extra turns
     const m=k===0?1:k===1?2:3,sp=12,xs=Array.from({length:m},(_,j)=>cx+(j-(m-1)/2)*sp-3);
     fronts+=cord(`M57.5 22 C${xs[0]-12} 38 ${xs[0]-9} ${top(xs[0]-5)-9} ${xs[0]-5} ${top(xs[0]-5)}`);
@@ -538,7 +540,7 @@ function loops(){const s=S();
   <div class="rg" id="rg"></div>
   <section class="card"><h3 style="font-size:20px">Work list</h3><div id="work"></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div></section>
-  <section class="card" id="lpd"><h3 style="margin:0 0 6px">Loop types at the maillon</h3>${loopLegend(s)}</section>`;
+  <section class="card" id="lpd"><h3 style="margin:0 0 8px">Loop types at the maillon</h3><img src="trim-loops.jpg" alt="Single loop, girth hitch and double loop on a maillon" style="width:100%;display:block;border-radius:8px"><div class="lpcap">${[1,2,3].map(k=>`<div><b>${LN[k]}</b><span class="mono">${lv(s)[k]} mm</span></div>`).join('')}</div></section>`;
   spanChart($('span'),s,'plan');symChart($('symL'),s,true,true);
   $('symsw').onclick=()=>{ST.lview=ST.lview==='sym'?'aoa':'sym';saveLocal();$('symsw').setAttribute('aria-pressed',ST.lview==='sym');$('figS').hidden=ST.lview!=='sym';$('stk').classList.toggle('withsym',ST.lview==='sym');charts.forEach(c=>c())};
   const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc" style="--rc:${RCOL[g]}"><div class="rch"><span class="rcn">${SIDE[sd]} ${g+1}<small>${GRN[g]}</small></span><span class="rcv mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span><span class="ar">→</span><b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></div>
