@@ -414,6 +414,10 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
 #trimApp .tg button.keep { background: var(--ink); color: var(--bg); border: 2px solid var(--ink); }
 #trimApp .tg button.to { background: var(--t-fast); color: #fff; border: 2px solid var(--t-fast); font-weight: 650; }
 #trimApp .tg .tarr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#trimApp .sgo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+#trimApp .sgo .sgc, #trimApp .sgo .sgc:hover { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; min-height: 0; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: none; font-size: .85rem; }
+#trimApp .sgo .sgc.on { border-color: var(--t-fast); background: color-mix(in srgb, var(--t-fast) 8%, var(--surface)); }
+#trimApp .sgo .sgc span { font-size: .75rem; color: var(--muted); } #trimApp .sgo .sgc small { font-size: .72rem; color: var(--ink); line-height: 1.3; }
 #trimApp .dchg { color: var(--t-fast); font-weight: 650; font-family: var(--font-data); font-size: .8rem; }
 #trimApp .rc .l { color: var(--ink); }
 #trimApp table.rgt th.gh { text-align: center; border-bottom: 1px solid var(--line); } #trimApp table.rgt th, #trimApp table.rgt td { padding: 4px 6px; } #trimApp table.rgt { width: auto; min-width: 100%; }
@@ -4055,7 +4059,7 @@ function setup(){let s=S();const isNew=!s;
   <section class="card"><h3 style="font-size:20px">Loops on the risers now</h3><p class="muted" id="carryNote">${esc(draft.carryNote||'')}</p>${loopGrid(draft,'c')}<details style="margin-top:10px"><summary class="muted" style="cursor:pointer;min-height:40px;display:flex;align-items:center">What the loop types look like</summary>${loopLegend(draft)}</details><div style="margin-top:6px"><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div>
   <details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Loop sizes, tolerance and target</summary><div class="form" style="margin-top:8px">
   <label>Single loop (mm)<input id="lv1" inputmode="decimal" value="${lv(draft)[1]}"></label><label>Girth hitch (mm)<input id="lv2" inputmode="decimal" value="${lv(draft)[2]}"></label><label>Double loop (mm)<input id="lv3" inputmode="decimal" value="${lv(draft)[3]}"></label>
-  <label>Tolerance ± (mm)<input id="fTol" inputmode="decimal" value="${tol(draft)}"></label><label>Target AoA (mm, + = faster)<input id="fTgt" inputmode="decimal" value="${tgt(draft)}"></label><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="fPB" ${draft.preferB!==false?'checked':''} style="min-height:0;width:20px;height:20px">Suggest: let B out first</label></div>
+  <label>Tolerance ± (mm)<input id="fTol" inputmode="decimal" value="${tol(draft)}"></label><label>Target AoA (mm, + = faster)<input id="fTgt" inputmode="decimal" value="${tgt(draft)}"></label></div>
   <p class="muted">Ozone lists the factory loop as 11 mm; your sheet uses 9.</p></details></section>
   <div class="row" style="padding-top:8px"><button class="pri" id="startBtn">${isNew?'Start measuring':'Save and measure'}</button>${isNew?'':'<button class="ghost" id="delBtn">Delete this check</button>'}</div>`;
   app.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const x=gliders().find(q=>q.brand+' '+q.model===b.dataset.model);draft.gid=x.id;if(isNew){draft.wing='My '+x.model+' '+x.size;carry(draft)}paint()});
@@ -4064,7 +4068,7 @@ function setup(){let s=S();const isNew=!s;
   app.querySelectorAll('[data-lp]').forEach(el=>el.onchange=()=>{const [sd,l,g]=[el.dataset.lp[0],el.dataset.lp[1],+el.dataset.lp[2]],x=draft.lp[sd][l][g],was=x.c;x.c=+el.value;if(x.p===was)x.p=x.c;if(!isNew)persist('sessions',draft)});
   if(!isNew)$('delBtn').onclick=e=>{const b=e.target;if(b.dataset.arm){removeObj('sessions',draft.id);ST.cur=null;saveLocal();go('home')}else{b.dataset.arm=1;b.textContent='Tap again to delete'}};
   $('startBtn').onclick=()=>{draft.date=$('fDate').value||today();draft.hours=$('fHours').value;draft.note=$('fNote').value;draft.wing=$('fWing').value.trim()||draft.wing;
-    draft.lv=[0,+$('lv1').value||-9,+$('lv2').value||-14,+$('lv3').value||-18];draft.tol=+$('fTol').value||10;draft.target=+$('fTgt').value||0;draft.preferB=$('fPB').checked;delete draft.carryNote;ST.lastG=draft.gid;ST.cur=draft.id;persist('sessions',draft);cursor=0;go('measure')}};
+    draft.lv=[0,+$('lv1').value||-9,+$('lv2').value||-14,+$('lv3').value||-18];draft.tol=+$('fTol').value||10;draft.target=+$('fTgt').value||0;delete draft.carryNote;ST.lastG=draft.gid;ST.cur=draft.id;persist('sessions',draft);cursor=0;go('measure')}};
   paint()}
 function carry(s){const g=G(s.gid),prev=Object.values(ST.sessions).filter(x=>x.wing===s.wing&&x.gid===s.gid&&x.id!==s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0))[0];
   if(prev){s.lp=JSON.parse(JSON.stringify(prev.lp));['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>{x.c=x.p}))); s.lv=lv(prev).slice();s.carryNote=`From your ${prev.date} check, planned loops done.`}
@@ -4142,7 +4146,7 @@ function loops(){const s=S();
 #page-trim .rl{line-height:1.15;padding-bottom:6px}#page-trim .rl b{font-size:.85rem}#page-trim .rl small{display:block;color:var(--muted);font-size:.64rem;white-space:nowrap}
 #page-trim .rd{color:var(--t-fast);font-weight:700;font-size:.82rem;text-align:right;padding-bottom:9px}</style>
   <div style="padding:24px 0 6px"><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm.</p></div>
-  <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div><p class="muted" id="sugMsg"></p>
+  <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div><div id="sugMsg"></div>
   <section class="card stickyfig"><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><div id="vd"></div></section>
   <details class="card" style="padding:10px 0" ${ST.loopLeg===false?"":"open"} id="lpd"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:650">Loop types at the maillon</summary>${loopLegend(s)}</details>
   <div class="rg" id="rg"></div>
@@ -4163,12 +4167,20 @@ function loops(){const s=S();
   paint();
   if($('fineIn'))$('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
   $('rst').onclick=()=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);$('sugMsg').textContent='';paint();charts.forEach(c=>c())};
-  $('sug').onclick=()=>{const v=lv(s),T=tgt(s);let ch=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const st=gs(s,sd,g,false);if(st.aoa==null)return;const ca=s.lp[sd].A[g].c,cb=s.lp[sd].B[g].c;let best=null;
-    const gl=G(s.gid),pos=[];for(let i=0;i<N;i++)if(grp(i)===g){const a=aoa(s,sd,i,false);if(a!=null)pos.push({a,ra:riserOf(gl,'A',i),rb:riserOf(gl,'B',i)})}
-    if(!pos.length)return;
-    for(let pa=0;pa<4;pa++)for(let pb=0;pb<4;pb++){const dA=v[pa]-v[ca],dB=v[pb]-v[cb],sh=r=>r[1]!==g?0:r[0]==='A'?dA:dB,err=pos.reduce((t,p)=>t+Math.abs(p.a-sh(p.ra)+sh(p.rb)-T),0)/pos.length,ra=(st.relA??0)+dA,pB=s.preferB!==false,sc=err+(pB?.05:.15)*Math.abs(ra)+(pa!==ca?(pB?4:1.5):0)+(pb!==cb?(pB&&dB>0?.5:1.5):0);if(!best||sc<best.sc)best={sc,pa,pb}}
-    s.lp[sd].A[g].p=best.pa;s.lp[sd].B[g].p=best.pb;if(best.pa!==ca||best.pb!==cb)ch++}));persist('sessions',s);
-    $('sugMsg').textContent=ch?`${ch} riser change${ch>1?'s':''} suggested.`:'No riser change helps.';paint();charts.forEach(c=>c())};
+  const planFor=pB=>{const v=lv(s),T=tgt(s),out={};['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const st=gs(s,sd,g,false),ca=s.lp[sd].A[g].c,cb=s.lp[sd].B[g].c;out[sd+g]={pa:ca,pb:cb};if(st.aoa==null)return;let best=null;
+      const gl=G(s.gid),pos=[];for(let i=0;i<N;i++)if(grp(i)===g){const a=aoa(s,sd,i,false);if(a!=null)pos.push({a,ra:riserOf(gl,'A',i),rb:riserOf(gl,'B',i)})}
+      if(!pos.length)return;
+      for(let pa=0;pa<4;pa++)for(let pb=0;pb<4;pb++){const dA=v[pa]-v[ca],dB=v[pb]-v[cb],sh=r=>r[1]!==g?0:r[0]==='A'?dA:dB,err=pos.reduce((t,p)=>t+Math.abs(p.a-sh(p.ra)+sh(p.rb)-T),0)/pos.length,ra=(st.relA??0)+dA,sc=err+(pB?.05:.15)*Math.abs(ra)+(pa!==ca?(pB?4:1.5):0)+(pb!==cb?(pB&&dB>0?.5:1.5):0);if(!best||sc<best.sc)best={sc,pa,pb}}
+      out[sd+g]={pa:best.pa,pb:best.pb}}));return out};
+  const applyPlan=P=>{['L','R'].forEach(sd=>[0,1,2].forEach(g=>{s.lp[sd].A[g].p=P[sd+g].pa;s.lp[sd].B[g].p=P[sd+g].pb}));persist('sessions',s);paint();charts.forEach(c=>c())};
+  const planInfo=P=>{const c=structuredClone(s);['L','R'].forEach(sd=>[0,1,2].forEach(g=>{c.lp[sd].A[g].p=P[sd+g].pa;c.lp[sd].B[g].p=P[sd+g].pb}));
+    const ch=[];['L','R'].forEach(sd=>[0,1,2].forEach(g=>['A','B'].forEach(l=>{const x=c.lp[sd][l][g];if(x.p!==x.c)ch.push(`${sd} ${l}R${g+1} ${LS[x.c]}→${LS[x.p]}`)})));
+    let worst=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const v=gs(c,sd,g,true).aoa;if(v!=null)worst=Math.max(worst,Math.abs(v-tgt(s)))}));return{ch,worst}};
+  const same=(a,b)=>Object.keys(a).every(k=>a[k].pa===b[k].pa&&a[k].pb===b[k].pb);
+  $('sug').onclick=()=>{const P1=planFor(true),P2=planFor(false),opts=[['B out first',P1]];if(!same(P1,P2))opts.push(['Best fit',P2]);
+    const draw=act=>{$('sugMsg').innerHTML=`<div class="sgo">${opts.map(([n,P],k)=>{const inf=planInfo(P);return`<button type="button" class="sgc ${k===act?'on':''}" data-plan="${k}"><b>${n}</b><span>${inf.ch.length} change${inf.ch.length===1?'':'s'} · worst riser ±${inf.worst.toFixed(0)} mm</span><small>${esc(inf.ch.join(' · ')||'no change')}</small></button>`}).join('')}</div>`;
+      $('sugMsg').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{applyPlan(opts[+b.dataset.plan][1]);draw(+b.dataset.plan)})};
+    applyPlan(opts[0][1]);draw(0)};
   $('done').onclick=()=>{const n={id:uid('s-'),gid:s.gid,wing:s.wing,date:today(),hours:s.hours,note:'Re-measure after loop changes',tol:s.tol,target:s.target,lv:lv(s).slice(),parent:s.id,created:Date.now(),
     m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:JSON.parse(JSON.stringify(s.lp))};['L','R'].forEach(sd=>['A','B'].forEach(l=>n.lp[sd][l].forEach(x=>x.c=x.p)));ST.cur=n.id;persist('sessions',n);cursor=0;go('measure')}}
 
