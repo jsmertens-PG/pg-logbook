@@ -399,6 +399,15 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
 #trimApp .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #trimApp .card { border-top: 1px solid var(--ink); padding: 16px 0 20px; margin: 0; background: none; box-shadow: none; border-radius: 0; width: auto; display: block; }
 #trimApp .scroll { overflow-x: auto; }
+#trimApp .tg { position: relative; display: flex; gap: 4px; padding: 14px 0 13px; }
+#trimApp .tg button, #trimApp .tg button:hover { position: relative; flex: 1 1 0; min-width: 0; min-height: 32px; padding: 0 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); box-shadow: none; font-size: .82rem; }
+#trimApp .tg button.now { border: 2px dashed var(--ink); }
+#trimApp .tg button.now::after { content: "now"; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); font-size: .62rem; color: var(--muted); letter-spacing: .02em; }
+#trimApp .tg button.keep { background: var(--ink); color: var(--bg); border: 2px solid var(--ink); }
+#trimApp .tg button.to { background: var(--t-fast); color: #fff; border: 2px solid var(--t-fast); font-weight: 650; }
+#trimApp .tg .tarr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#trimApp .dchg { color: var(--t-fast); font-weight: 650; font-family: var(--font-data); font-size: .8rem; }
+#trimApp .rc .l { color: var(--ink); }
 #trimApp table.rgt th.gh { text-align: center; border-bottom: 1px solid var(--line); } #trimApp table.rgt th, #trimApp table.rgt td { padding: 4px 6px; } #trimApp table.rgt { width: auto; min-width: 100%; }
 #trimApp table.vg { width: auto; margin: 6px 0 0; } #trimApp table.vg td, #trimApp table.vg th { padding: 3px 8px; text-align: center; } #trimApp table.vg td:first-child { font-weight: 600; }
 #trimApp .lpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin-top: 6px; }
@@ -4109,7 +4118,10 @@ function loops(){const s=S();
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div><p class="muted"></p></section>`;
   spanChart($('span'),s,'plan');
   const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc" style="border-left:6px solid ${RCOL[g]}"><h4><span>${SIDE[sd]} riser ${g+1} <span class="muted">· ${GRN[g]}</span></span><span class="mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span> → <b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></h4>
-    <div class="lbs">${['A','B'].map(l=>{const x=s.lp[sd][l][g];return`<div class="lb"><div class="l">${l}R${g+1} <span style="opacity:.8">(${carries(G(s.gid),l,g)})</span> · now ${LN[x.c]}</div><div class="seg" role="radiogroup" aria-label="${SIDE[sd]} ${l}${g+1} plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}</div></div>`}).join('')}</div></div>`}).join('')).join('');
+    <div class="lbs">${['A','B'].map(l=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c];return`<div class="lb"><div class="l"><b>${l}R${g+1}</b> <span class="muted">${carries(G(s.gid),l,g)}</span>${x.p!==x.c?` <span class="dchg">${d>0?'+':''}${d} mm</span>`:''}</div><div class="tg" role="radiogroup" aria-label="${SIDE[sd]} ${l}R${g+1}: now ${LN[x.c]}, plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" title="${nm}" class="${k===x.c?'now':''}${k===x.p?(x.p===x.c?' keep':' to'):''}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}<svg class="tarr" aria-hidden="true"></svg></div></div>`}).join('')}</div></div>`}).join('')).join('');
+    requestAnimationFrame(()=>$('rg').querySelectorAll('.tg').forEach(tg=>{const a=tg.querySelector('.now'),b=tg.querySelector('.to'),sv=tg.querySelector('.tarr');if(!a||!b){sv.innerHTML='';return}
+      const r=tg.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),x1=ra.left+ra.width/2-r.left,x2=rb.left+rb.width/2-r.left,y=13,dir=x2>x1?1:-1;
+      sv.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);sv.innerHTML=`<path d="M${x1} ${y}Q${(x1+x2)/2} -4 ${x2-dir*2} ${y-1}" fill="none" stroke="var(--t-fast)" stroke-width="2.2" stroke-linecap="round"/><path d="M${x2} ${y+1}l${-dir*7} -2.5l${dir*2.2} -6z" fill="var(--t-fast)"/>`}));
     $('rg').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const d=b.dataset.p;s.lp[d[0]][d[1]][+d[2]].p=+d[3];persist('sessions',s);paint();charts.forEach(c=>c())});
     const rows=[];let nch=0;['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c],ch=x.p!==x.c;if(ch)nch++;
       rows.push(`<tr class="${ch?'wchg':''}"><td>${SIDE[sd]} ${l}R${g+1}</td><td>${ch?`<span class="lpc">${loopIcon(x.c,38)}${LN[x.c]}</span>`:LN[x.c]}</td><td>${ch?`<span class="lpc">${loopIcon(x.p,38)}${LN[x.p]}</span>`:'no change'}</td><td class="num">${ch?`${d>0?'+':''}${d} mm<span class="chs">${d<0?'shorter':'longer'}</span>`:''}</td></tr>`)})));
