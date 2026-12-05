@@ -78,7 +78,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp .lpi { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; line-height: 1.3; }
 #trimApp .lpcap { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin-top: 6px; font-size: .9rem; }
 #trimApp .lpcap span { display: block; color: var(--muted); }
-#trimApp .lpo { margin-top: 14px; font-size: .85rem; } #trimApp .lpo td, #trimApp .lpo th { padding: 4px 6px; }
+#trimApp .lpo { margin-top: 14px; font-size: .85rem; width: 100%; } #trimApp .lpo td, #trimApp .lpo th { padding: 4px 6px; text-align: center !important; width: 20%; } #trimApp .lpo td:first-child, #trimApp .lpo th:first-child { text-align: left !important; width: 40%; }
 #trimApp .lpc { display: inline-flex; align-items: center; gap: 4px; }
 #trimApp .stickyfig { border-top: 0; position: sticky; top: var(--tnav, 56px); z-index: 20; background: var(--card, var(--surface)); padding-top: 8px; padding-bottom: 8px; box-shadow: 0 8px 14px -12px rgba(0,0,0,.35); }
 #trimApp .stickyfig .fig { height: clamp(220px, 36vw, 320px); }
@@ -239,9 +239,9 @@ setTimeout(trimSchedulePush,6000);
 const gliders=()=>[...BUILTIN,...Object.values(ST.gliders)];
 const G=id=>gliders().find(g=>g.id===id);
 const S=()=>ST.sessions[ST.cur];
-// Loop sizes. Lyght: Ozone's 11 mm per loop; girth hitch and double scaled from the 9/14/18 set (not published by Ozone).
-const LVO=[0,-11,-17,-22],defLV=g=>g&&(g.lvo||/lyght/i.test(g.model||''))?LVO:LV;
-const lv=s=>{const d=defLV(G(s.gid));if(!s.lv)return d;if(d===LVO&&s.lv.join()===LV.join())return LVO;return s.lv};
+// Loop sizes: your sheet's 9/14/18 for every glider (Ozone's line sheets use 11 per loop, shown for reference).
+const LVO=[0,-11,-17,-22],defLV=g=>LV; // your sheet's values for every glider
+const lv=s=>{if(!s.lv||s.lv.join()===LVO.join())return LV;return s.lv};
 const dl=(s,sd,l,g)=>{const x=s.lp[sd][l][g],v=lv(s);if(!x)return 0;return v[x.p]-v[x.c]};
 /* schematic of each loop type on a riser maillon (line from above, maillon below) */
 function loopIcon(k,px=64){
@@ -472,7 +472,7 @@ function setup(){let s=S();const isNew=!s;
   <details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Loop sizes, tolerance and target</summary><div class="form" style="margin-top:8px">
   <label>Single loop (mm)<input id="lv1" inputmode="decimal" value="${lv(draft)[1]}"></label><label>Girth hitch (mm)<input id="lv2" inputmode="decimal" value="${lv(draft)[2]}"></label><label>Double loop (mm)<input id="lv3" inputmode="decimal" value="${lv(draft)[3]}"></label>
   <label>Tolerance ± (mm)<input id="fTol" inputmode="decimal" value="${tol(draft)}"></label><label>Target AoA (mm, + = faster)<input id="fTgt" inputmode="decimal" value="${tgt(draft)}"></label></div>
-  <p class="muted">${defLV(G(draft.gid))===LVO?'Lyght: Ozone’s 11 mm per loop; girth and double scaled from it.':'Ozone lists 11 mm per loop on the Lyght.'}</p></details></section>
+  <p class="muted">Your values. Ozone’s line sheets use 11 mm per loop.</p></details></section>
   <div class="row" style="padding-top:8px"><button class="pri" id="startBtn">${isNew?'Start measuring':'Save and measure'}</button>${isNew?'':'<button class="ghost" id="delBtn">Delete this check</button>'}</div>`;
   app.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const x=gliders().find(q=>q.brand+' '+q.model===b.dataset.model);draft.gid=x.id;if(isNew){draft.wing='My '+x.model+' '+x.size;draft.lv=defLV(x).slice();carry(draft)}paint()});
   app.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{draft.gid=b.dataset.size;const x=G(draft.gid);if(isNew){draft.wing='My '+x.model+' '+x.size;draft.lv=defLV(x).slice();carry(draft)}paint()});
@@ -566,7 +566,10 @@ function loops(){const s=S();
   <section class="card"><h3 style="font-size:20px">Work list</h3><div id="work"></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div></section>
   <section class="card" id="lpd"><h3 style="margin:0 0 2px">Loop types at the maillon</h3><p class="muted" style="margin:0 0 8px">Values and plan for this check: <b style="color:var(--ink)">${esc(G(s.gid).model+' '+G(s.gid).size)}</b></p><img src="trim-loops.jpg" alt="Single loop, girth hitch and double loop on a maillon" style="width:100%;display:block;border-radius:8px"><div class="lpcap">${[1,2,3].map(k=>`<div><b>${LN[k]}</b><span class="mono">${lv(s)[k]} mm</span></div>`).join('')}</div>
-  ${(()=>{const cur=G(s.gid).model,seen={};gliders().forEach(g=>{if(g.model!==cur&&!seen[g.model])seen[g.model]=defLV(g)});const rows=Object.entries(seen);return rows.length?`<table class="wtab lpo"><thead><tr><th>Other gliders</th><th class="num">single</th><th class="num">girth</th><th class="num">double</th></tr></thead><tbody>${rows.map(([m,v])=>`<tr><td>${esc(m)}</td>${[1,2,3].map(k=>`<td class="num mono">${v[k]}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="font-size:.78rem;margin:6px 0 0">Ozone wings: 11 mm per loop from Ozone’s line sheets; girth and double scaled from it. Photon: your sheet. The real value depends on line and maillon thickness.</p>`:''})()}</section>`;
+  <table class="wtab lpo"><thead><tr><th>Reference</th><th>single</th><th>girth</th><th>double</th></tr></thead><tbody>
+    <tr><td>Ozone line sheets</td><td class="mono">−11</td><td class="mono">–</td><td class="mono">–</td></tr>
+    <tr><td>Aerofix</td><td class="mono">−9</td><td class="mono">−14</td><td class="mono">−18</td></tr></tbody></table>
+  <p class="muted" style="font-size:.78rem;margin:6px 0 0">Ozone builds factory loops as 11 mm on every line. Check centres see 8–12 mm per loop on maillons, more on soft links.</p></section>`;
   spanChart($('span'),s,'plan');symChart($('symL'),s,true,true);
   $('symsw').onclick=()=>{ST.lview=ST.lview==='sym'?'aoa':'sym';saveLocal();$('symsw').setAttribute('aria-pressed',ST.lview==='sym');$('figS').hidden=ST.lview!=='sym';$('stk').classList.toggle('withsym',ST.lview==='sym');charts.forEach(c=>c())};
   let segMark=()=>{};
