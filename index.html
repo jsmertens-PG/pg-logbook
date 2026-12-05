@@ -399,6 +399,8 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
 #trimApp .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #trimApp .card { border-top: 1px solid var(--ink); padding: 16px 0 20px; margin: 0; background: none; box-shadow: none; border-radius: 0; width: auto; display: block; }
 #trimApp .scroll { overflow-x: auto; }
+#trimApp .wtab th, #trimApp .wtab td { text-align: left; padding: 7px 6px; } #trimApp .wtab td.num { text-align: right; white-space: normal; } #trimApp .wtab .chs { display: block; font-size: .8rem; font-family: var(--font-body); }
+#trimApp .wtab tr.wchg td { color: var(--t-fast); font-weight: 650; background: color-mix(in srgb, var(--t-fast) 9%, transparent); }
 #trimApp button { min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); border-radius: var(--radius); font: inherit; font-size: 1rem; }
 #trimApp button.pri { background: var(--ink); color: var(--bg); }
 #trimApp button.ghost { border-color: var(--line); }
@@ -3953,9 +3955,10 @@ function loops(){const s=S();
   const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc"><h4><span>${SIDE[sd]} riser ${g+1} <span class="muted">· ${GRN[g]}</span></span><span class="mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span> → <b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></h4>
     ${['A','B'].map(l=>{const x=s.lp[sd][l][g];return`<div class="l">${l}${g+1} · now ${LN[x.c]}</div><div class="seg" role="radiogroup" aria-label="${SIDE[sd]} ${l}${g+1} plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}</div>`}).join('')}</div>`}).join('')).join('');
     $('rg').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const d=b.dataset.p;s.lp[d[0]][d[1]][+d[2]].p=+d[3];persist('sessions',s);paint();charts.forEach(c=>c())});
-    const w=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g];if(x.p!==x.c){const d=lv(s)[x.p]-lv(s)[x.c];w.push(`${SIDE[sd]} ${l}R${g+1}: ${LN[x.c]} → ${LN[x.p]} (${d>0?'+':''}${d} mm, ${d<0?'shorter':'longer'})`)}})));
+    const rows=[];let nch=0;['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c],ch=x.p!==x.c;if(ch)nch++;
+      rows.push(`<tr class="${ch?'wchg':''}"><td>${SIDE[sd]} ${l}R${g+1}</td><td>${LN[x.c]}</td><td>${ch?LN[x.p]:'no change'}</td><td class="num">${ch?`${d>0?'+':''}${d} mm<span class="chs">${d<0?'shorter':'longer'}</span>`:''}</td></tr>`)})));
     const fl=fineList(s);$('fine').innerHTML=fl.length?'<ol style="margin:0;padding-left:22px">'+fl.map(t=>`<li style="padding:3px 0">${esc(t)}</li>`).join('')+'</ol>':`<p class="muted">Every position is within ±${fineOf(s)} mm after the riser loops.</p>`;
-    $('work').innerHTML=w.length?'<ol style="margin:0;padding-left:22px">'+w.map(t=>`<li style="padding:3px 0">${esc(t)}</li>`).join('')+'</ol>':'<p class="muted">No changes planned.</p>';$('vd').textContent=anyPlan(s)?'After: '+verdict(s,true):''};
+    $('work').innerHTML=`<p class="muted" style="margin:0 0 6px">${nch?`${nch} change${nch>1?'s':''} to make, in colour. Black rows stay as they are.`:'No changes planned: every riser stays as it is.'}</p><div class="scroll"><table class="wtab"><thead><tr><th>Riser</th><th>Now</th><th>Plan</th><th style="text-align:right">Change</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;$('vd').textContent=anyPlan(s)?'After: '+verdict(s,true):''};
   paint();
   $('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
   $('rst').onclick=()=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);$('sugMsg').textContent='';paint();charts.forEach(c=>c())};
