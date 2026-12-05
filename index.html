@@ -4143,7 +4143,7 @@ function loops(){const s=S();
 #page-trim .rd{color:var(--t-fast);font-weight:700;font-size:.82rem;text-align:right;padding-bottom:9px}</style>
   <div style="padding:24px 0 6px"><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm.</p></div>
   <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div><p class="muted" id="sugMsg"></p>
-  <section class="card stickyfig"><div class="lgd"><span><i class="o"></i>now</span><span><i></i>after loops</span><span><i class="d"></i>current loop</span><span><i class="b"></i>planned</span></div><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><div id="vd"></div></section>
+  <section class="card stickyfig"><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><div id="vd"></div></section>
   <details class="card" style="padding:10px 0" ${ST.loopLeg===false?"":"open"} id="lpd"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:650">Loop types at the maillon</summary>${loopLegend(s)}</details>
   <div class="rg" id="rg"></div>
   <section class="card"><h3 style="font-size:20px">Line by line, after the riser loops</h3>
