@@ -340,7 +340,7 @@ function rigFull(g,l,i,sd){if(!hasRig(g))return'';useG(g);const HLC=RCOL[riserOf
   return`<svg viewBox="0 0 1380 548" role="img" aria-label="Whole wing rigging, ${SIDE[sd]} ${l}${i+1} highlighted" style="width:100%;height:auto;display:block">
     <g>${half('L')}</g><g transform="translate(1380 0) scale(-1 1)">${half('R')}</g>${nums}
     <line x1="690" x2="690" y1="180" y2="350" stroke="var(--ink)" stroke-dasharray="4 5"/>
-    <text x="24" y="182" font-size="24" font-weight="700" fill="${sd==='L'?HLC:'var(--muted)'}">LEFT</text><text x="1356" y="182" font-size="24" font-weight="700" text-anchor="end" fill="${sd==='R'?HLC:'var(--muted)'}">RIGHT</text></svg>`}
+    <text x="24" y="40" font-size="26" font-weight="700" letter-spacing="2" fill="var(--ink)">LEFT</text><text x="1356" y="40" font-size="26" font-weight="700" letter-spacing="2" text-anchor="end" fill="var(--ink)">RIGHT</text></svg>`}
 function rigView(){const s=S(),g=(s&&G(s.gid))||G(ST.rigG)||G('g-lyght-l');useG(g);let mode=ST.rigMode||'risers',side=ST.rigSide||'L';
   const paint=()=>{const can=!!(s&&G(s.gid)===g);const dots=mode==='risers'||!can?null:(l,i)=>{if(l==='C')return null;const a=aoa(s,side,i,mode==='after');if(a==null)return null;return Math.abs(a-tgt(s))<=tol(s)?'var(--ink)':a>tgt(s)?'var(--t-fast)':'var(--t-slow)'};
     app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">${esc(g.brand+' '+g.model)} rigging</h2><p class="muted">Half wing, tip left. Colour = riser group.${g.model==='Photon'?' Photon assumed to share the Lyght’s rigging (same platform).':g.model==='Delta 5'||g.model==='Alpina 5'?' Alpina 5 and Delta 5 share the same line plan.':''}</p></div>
