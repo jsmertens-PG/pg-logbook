@@ -3805,7 +3805,7 @@ function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const mini=!!o.mini,X=
         if(n.leaf==='A'&&n.i<8)pts.forEach(([qx,qy])=>edges+=`<path d="M${x} ${y}L${qx} ${qy}" stroke="${on?'var(--ink)':col}" stroke-width="${on?3:1.4}" opacity="${op}"/>`);
         pts.forEach(([qx,qy,ab],k)=>{const fill=o.dots?o.dots(n.leaf,n.i):null;const big=on&&(n.leaf!=='A'||n.i>=8||ab==='a');
           dots+=`<circle cx="${qx}" cy="${qy}" r="${big?6.5:4.2}" fill="${fill||'var(--surface)'}" stroke="${on?'var(--ink)':col}" stroke-width="${big?2.5:1.5}" opacity="${hl&&!on?.35:1}"/>`;
-          if(!mini&&ab!=='b')labels+=`<text x="${qx+7}" y="${qy+(n.leaf==='C'?12:-6)}" font-size="9" fill="var(--muted)">${n.leaf}${n.i+1}${ab}</text>`})}
+          if(!mini&&ab!=='b')labels+=`<text x="${qx+7}" y="${qy+(n.leaf==='C'?12:-6)}" font-size="9" fill="var(--muted)">${n.leaf}${n.i+1}${ab}${n.leaf==='B'&&n.i>=11?' stabilo':''}</text>`})}
       else n.c.forEach(c=>walk(c,x,y,d+1))};
     walk(tr.t,rootX,Y[0],1)};
   R.A.forEach(t=>draw('A',t));R.B.forEach(t=>draw('B',t));
@@ -3824,7 +3824,7 @@ function rigView(){const s=S(),g=(s&&G(s.gid))||G(ST.rigG)||G('g-lyght-l');let m
     ${mode!=='risers'&&can?'<p class="muted">Dots: black within tolerance, blue fast, red slow, white not measured.</p>':''}
     <section class="card"><h3>What the rigging means for trim</h3><ul style="margin:8px 0 0;padding-left:20px">
       <li><b>AR1</b> carries A1–A4, <b>AR2</b> A5–A8, and the separate <b>AR3</b> riser A9–A13. <b>BR1</b> carries B1–B4, <b>BR2</b> B5–B8, <b>BR3</b> B9–B11. A riser loop shifts every line it carries by the same amount.</li>
-      <li><b>B12 and B13 hang on AR3</b> (through AM6 and AM7), not on the B riser. Measure them from the AR3 riser. Any AR3 loop moves A and B there together, so no riser loop changes the AoA at 12–13; only the AM6/AM7 cascades do. The app accounts for this in the profile and the loop suggestions.</li>
+      <li><b>B12 and B13 are the stabilo lines</b>. They hang on AR3 (through AM6 and AM7) with A12 and A13, so riser loops don’t change anything between them. They are left out of the check; A12 and A13 are still measured.</li>
       <li>A1–A8 each split into an <b>a</b> and a <b>b</b> attachment. Measure the <b>a</b> point, as in Ozone’s line chart.</li>
       <li>C1–C8 share the BM cascades with the B lines (in Ozone’s chart they are column D). The check uses A and B only; a BR loop moves the C lines with them.</li>
       <li>Brake lines (K…) and the collapse lines (Z…, run to the speed-system pulley) are not part of this check.</li></ul></section>`:`<p>No rigging diagram for this glider yet. The app groups riser 1 as positions 1–4, riser 2 as 5–8 and riser 3 as 9–13.</p>`}
@@ -3839,8 +3839,10 @@ function offset(s,l){const f=G(s.gid),d=[];['L','R'].forEach(sd=>{for(let i=0;i<
 function rel(s,sd,l,i,after){const f=G(s.gid),v=s.m[sd][l][i];if(v==null||f[l][i]==null)return null;return v+(after?lineDelta(s,sd,l,i):0)-f[l][i]-offset(s,l)}
 function gs(s,sd,g,after){let n=0,t=0,ra=0,rn=0;for(let i=0;i<N;i++){if(grp(i)!==g)continue;const v=aoa(s,sd,i,after);if(v!=null){t+=v;n++}const r=rel(s,sd,'A',i,after);if(r!=null){ra+=r;rn++}}return{aoa:n?t/n:null,relA:rn?ra/rn:null,n}}
 const tgt=s=>+s.target||0,tol=s=>+s.tol||10;
-const filled=s=>['L','R'].reduce((n,sd)=>n+['A','B'].reduce((m,l)=>m+s.m[sd][l].filter(v=>v!=null).length,0),0);
-const total=s=>{const f=G(s.gid);return 2*(f.A.filter(v=>v!=null).length+f.B.filter(v=>v!=null).length)};
+const filled=s=>{const g=G(s.gid);return['L','R'].reduce((n,sd)=>n+['A','B'].reduce((m,l)=>m+s.m[sd][l].filter((v,i)=>v!=null&&(!g||meas(g,l,i))).length,0),0)};
+const isStab=(g,l,i)=>!!(g&&g.rig==='ozone2'&&l==='B'&&i>=11);
+const meas=(g,l,i)=>g&&g[l][i]!=null&&!isStab(g,l,i);
+const total=s=>{const f=G(s.gid);let n=0;['A','B'].forEach(l=>{for(let i=0;i<N;i++)if(meas(f,l,i))n+=2});return n};
 const anyPlan=s=>['L','R'].some(sd=>['A','B'].some(l=>s.lp[sd][l].some(x=>x.p!==x.c)));
 const fmt=v=>v==null||isNaN(v)?'–':(Math.round(v)>0?'+':Math.round(v)<0?'−':'±')+Math.abs(Math.round(v));
 const cls=(v,s)=>v==null?'':Math.abs(v-tgt(s))<=tol(s)?'':v>tgt(s)?'fast':'slow';
@@ -3943,7 +3945,7 @@ function carry(s){const g=G(s.gid),prev=Object.values(ST.sessions).filter(x=>x.w
   else{s.lp={L:{A:g.fl.A.map(c=>({c,p:c})),B:g.fl.B.map(c=>({c,p:c}))},R:{A:g.fl.A.map(c=>({c,p:c})),B:g.fl.B.map(c=>({c,p:c}))}};s.carryNote=`Factory delivery: ${['A','B'].flatMap(l=>[0,1,2].filter(k=>g.fl[l][k]).map(k=>l+'R'+(k+1))).join(', ')||'no loops'} with one loop at the maillon.`}}
 
 /* measure */
-function seq(s){const g=G(s.gid),q=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>{for(let i=0;i<N;i++)if(g[l][i]!=null)q.push([sd,l,i])}));return q}
+function seq(s){const g=G(s.gid),q=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>{for(let i=0;i<N;i++)if(meas(g,l,i))q.push([sd,l,i])}));return q}
 function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
   app.innerHTML=segCss+`<style>#page-trim .mhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;padding:22px 0 12px}#page-trim .big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;padding:18px;background:var(--sunk);border:1px solid var(--line)}#page-trim .big .lab{font:700 clamp(40px,9vw,64px)/1 "Work Sans",sans-serif}#page-trim .big input{font:700 clamp(30px,7vw,44px)/1 "JetBrains Mono",monospace;width:100%;min-height:72px;text-align:right;background:var(--surface)}@media(max-width:600px){#page-trim .big{grid-template-columns:1fr}}#page-trim .grid{display:grid;grid-template-columns:52px repeat(13,minmax(0,1fr));gap:3px;margin-top:14px;font:12px "JetBrains Mono",monospace}#page-trim .grid b{font-weight:500;align-self:center;color:var(--muted)}#page-trim .cell{min-height:34px;border:1px solid var(--line);background:var(--surface);padding:0;font:inherit;display:flex;align-items:center;justify-content:center}#page-trim .cell.ok{background:var(--t-mintbg);border-color:var(--t-mint)}#page-trim .cell.out{background:color-mix(in srgb,var(--t-slow) 14%,var(--surface));border-color:var(--t-slow)}#page-trim .cell.sus{background:color-mix(in srgb,var(--t-warn) 22%,var(--surface));border-color:var(--t-warn)}#page-trim .cell.cur{outline:2px solid var(--ink);outline-offset:1px}#page-trim .ent input{width:84px;min-height:40px;text-align:right;font-family:"JetBrains Mono",monospace}</style>
   <div class="mhead"><div><h2 class="th1">Measure</h2><div class="muted">${esc(s.wing)} · ${esc(g.model+' '+g.size)} · ${esc(s.date)} · <span id="cnt">${filled(s)}/${total(s)}</span> lines</div></div>
@@ -3967,7 +3969,7 @@ function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
     const step=d=>{cursor=Math.max(0,Math.min(q.length-1,cursor+d));paint()};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(1)}};$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('skip').onclick=()=>{s.m[sd][l][i]=null;persist('sessions',s);step(1)};
     body.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{cursor=+b.dataset.q;paint()})};paint()}
-  else if(mTab==='table'){body.innerHTML=`<div class="scroll"><table class="ent"><thead><tr><th>Pos</th><th>L A</th><th>L B</th><th>R A</th><th>R B</th><th>AoA L</th><th>AoA R</th><th>A L−R</th></tr></thead><tbody>${Array.from({length:N},(_,i)=>`<tr style="${i===4||i===8?'border-top:2px solid var(--ink)':''}"><td>${i+1}</td>${['L','R'].map(sd=>['A','B'].map(l=>`<td>${g[l][i]==null?'':`<input data-c="${sd}${l}${i}" inputmode="decimal" value="${s.m[sd][l][i]??''}" aria-label="${SIDE[sd]} ${l}${i+1}">`}</td>`).join('')).join('')}<td class="num" id="aL${i}"></td><td class="num" id="aR${i}"></td><td class="num" id="sy${i}"></td></tr>`).join('')}</tbody></table></div><p class="muted">Enter moves down the column.</p>`;
+  else if(mTab==='table'){body.innerHTML=`<div class="scroll"><table class="ent"><thead><tr><th>Pos</th><th>L A</th><th>L B</th><th>R A</th><th>R B</th><th>AoA L</th><th>AoA R</th><th>A L−R</th></tr></thead><tbody>${Array.from({length:N},(_,i)=>`<tr style="${i===4||i===8?'border-top:2px solid var(--ink)':''}"><td>${i+1}</td>${['L','R'].map(sd=>['A','B'].map(l=>`<td>${!meas(g,l,i)?(isStab(g,l,i)?'<span class="muted" style="font-size:.8rem">stabilo</span>':''):`<input data-c="${sd}${l}${i}" inputmode="decimal" value="${s.m[sd][l][i]??''}" aria-label="${SIDE[sd]} ${l}${i+1}">`}</td>`).join('')).join('')}<td class="num" id="aL${i}"></td><td class="num" id="aR${i}"></td><td class="num" id="sy${i}"></td></tr>`).join('')}</tbody></table></div><p class="muted">Enter moves down the column.</p>`;
     const calc=()=>{for(let i=0;i<N;i++){['L','R'].forEach(sd=>{const a=aoa(s,sd,i,false),e=$('a'+sd+i);e.textContent=fmt(a);e.className='num '+cls(a,s)});const la=s.m.L.A[i],ra=s.m.R.A[i];$('sy'+i).textContent=la!=null&&ra!=null?fmt(la-ra):'–'}$('cnt').textContent=filled(s)+'/'+total(s)};calc();
     body.addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;const x=e.target.value.trim()===''?null:parseFloat(e.target.value.replace(',','.'));if(x!=null&&isNaN(x))return;s.m[c[0]][c[1]][+c.slice(2)]=x;calc();persist('sessions',s)});
     body.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.c)return;const c=e.target.dataset.c,nx=body.querySelector(`[data-c="${c.slice(0,2)}${+c.slice(2)+1}"]`);if(nx){e.preventDefault();nx.focus();nx.select()}})}
@@ -3979,7 +3981,7 @@ function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
 function importText(s,txt){const g=G(s.gid);let n=0,skip=0;
   txt.split(/\r?\n/).forEach(line=>{const m=line.match(/(?:^|[^A-Za-z])([AB])(\d{1,2})([ab])?(?![A-Za-z0-9])/i);if(!m)return;const rest=line.replace(m[0],' ');
     const sd=/(^|[^a-z])(l|left|links)([^a-z]|$)/i.test(rest)?'L':/(^|[^a-z])(r|right|rechts)([^a-z]|$)/i.test(rest)?'R':null;const i=+m[2]-1,l=m[1].toUpperCase(),v=(rest.match(/\d{4}(?:[.,]\d+)?/)||[])[0];
-    if(!sd||i<0||i>=N||!v||(m[3]||'').toLowerCase()==='b'){skip++;return}s.m[sd][l][i]=parseFloat(v.replace(',','.'));n++});
+    if(!sd||i<0||i>=N||!v||(m[3]||'').toLowerCase()==='b'||!meas(g,l,i)){skip++;return}s.m[sd][l][i]=parseFloat(v.replace(',','.'));n++});
   if(n)return`Imported ${n} readings${skip?`, skipped ${skip} lines`:''}.`;
   const nums=(txt.match(/\d{4}(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')));const q=seq(s);
   if(nums.length===q.length||nums.length===52){const order=nums.length===52?[['L','A'],['L','B'],['R','A'],['R','B']].flatMap(([sd,l])=>Array.from({length:N},(_,i)=>[sd,l,i])):q;order.forEach(([sd,l,i],k)=>{if(g[l][i]!=null)s.m[sd][l][i]=nums[k]});return`Imported ${nums.length} readings in order.`}
