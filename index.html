@@ -3785,6 +3785,14 @@ const cls=(v,s)=>v==null?'':Math.abs(v-tgt(s))<=tol(s)?'':v>tgt(s)?'fast':'slow'
 const SIDE={L:'Left',R:'Right'};
 function suspicious(s,sd,l,i){const f=G(s.gid),v=s.m[sd][l][i];return v!=null&&f[l][i]!=null&&Math.abs(v-f[l][i]-offset(s,l))>40}
 
+const fineOf=s=>+s.fine||3;
+function fineList(s){const T=tgt(s),f=fineOf(s),out=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const a=aoa(s,sd,i,true);if(a==null||Math.abs(a-T)<=f)continue;const d=Math.round(Math.abs(a-T)),slow=a<T;
+    const rA=rel(s,sd,'A',i,true)??0,rB=rel(s,sd,'B',i,true)??0;
+    // slow: (A−B) too large → A relatively long or B relatively short; fast: the opposite
+    const useA=slow?rA>=-rB:-rA>=rB;
+    const act=useA?`${slow?'shorten':'lengthen'} A${i+1} by about ${d} mm`:`${slow?'lengthen':'shorten'} B${i+1} by about ${d} mm`;
+    const alt=useA?`or ${slow?'lengthen':'shorten'} B${i+1}`:`or ${slow?'shorten':'lengthen'} A${i+1}`;
+    out.push(`${SIDE[sd]} ${i+1} · ${fmt(a)} mm, ${slow?'slow':'fast'}: ${act} (${alt}).`)}});return out}
 function verdict(s,after){const t=tol(s),bad=[];let worst=null;
   ['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const st=gs(s,sd,g,after);if(st.aoa==null)return;const d=st.aoa-tgt(s);if(Math.abs(d)>t)bad.push(`${SIDE[sd].toLowerCase()} riser ${g+1} is ${Math.abs(Math.round(d))} mm ${d>0?'fast':'slow'}`)}));
   ['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const v=aoa(s,sd,i,after);if(v!=null&&(!worst||Math.abs(v-tgt(s))>Math.abs(worst.v-tgt(s))))worst={v,sd,i}}});
@@ -3936,6 +3944,9 @@ function loops(){const s=S();
   <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button></div><p class="muted" id="sugMsg"></p>
   <section class="card"><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><p class="muted">Outline = as measured, filled = after the planned loops.</p><p id="vd"></p></section>
   <div class="rg" id="rg"></div>
+  <section class="card"><h3 style="font-size:20px">Line by line, after the riser loops</h3>
+  <p class="muted" style="margin:4px 0 8px">Riser loops move a whole group (in 9–18 mm steps), so single positions that still sit off target need a loop on that line itself. Listed when a position is more than <input id="fineIn" inputmode="decimal" style="width:64px;min-height:36px;text-align:right" value="${fineOf(s)}"> mm from target; the laser repeats to about ±2–3 mm, so going lower chases noise.</p>
+  <div id="fine"></div><p class="muted">Which line to change follows the relative lengths: the one that is off in the same direction gets the loop. Line-level trimming beyond the risers is your call against Ozone’s manual.</p></section>
   <section class="card"><h3 style="font-size:20px">Work list</h3><div id="work"></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div><p class="muted">Starts a linked re-measure with these loops as the new current setup.</p></section>`;
   spanChart($('span'),s,'plan');
@@ -3943,13 +3954,16 @@ function loops(){const s=S();
     ${['A','B'].map(l=>{const x=s.lp[sd][l][g];return`<div class="l">${l}${g+1} · now ${LN[x.c]}</div><div class="seg" role="radiogroup" aria-label="${SIDE[sd]} ${l}${g+1} plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}</div>`}).join('')}</div>`}).join('')).join('');
     $('rg').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const d=b.dataset.p;s.lp[d[0]][d[1]][+d[2]].p=+d[3];persist('sessions',s);paint();charts.forEach(c=>c())});
     const w=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g];if(x.p!==x.c){const d=lv(s)[x.p]-lv(s)[x.c];w.push(`${SIDE[sd]} ${l}R${g+1}: ${LN[x.c]} → ${LN[x.p]} (${d>0?'+':''}${d} mm, ${d<0?'shorter':'longer'})`)}})));
+    const fl=fineList(s);$('fine').innerHTML=fl.length?'<ol style="margin:0;padding-left:22px">'+fl.map(t=>`<li style="padding:3px 0">${esc(t)}</li>`).join('')+'</ol>':`<p class="muted">Every position is within ±${fineOf(s)} mm after the riser loops.</p>`;
     $('work').innerHTML=w.length?'<ol style="margin:0;padding-left:22px">'+w.map(t=>`<li style="padding:3px 0">${esc(t)}</li>`).join('')+'</ol>':'<p class="muted">No changes planned.</p>';$('vd').textContent=anyPlan(s)?'After: '+verdict(s,true):''};
   paint();
+  $('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
   $('rst').onclick=()=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);$('sugMsg').textContent='';paint();charts.forEach(c=>c())};
   $('sug').onclick=()=>{const v=lv(s),T=tgt(s);let ch=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const st=gs(s,sd,g,false);if(st.aoa==null)return;const ca=s.lp[sd].A[g].c,cb=s.lp[sd].B[g].c;let best=null;
-    for(let pa=0;pa<4;pa++)for(let pb=0;pb<4;pb++){const dA=v[pa]-v[ca],dB=v[pb]-v[cb],ao=st.aoa-dA+dB,ra=(st.relA??0)+dA,sc=Math.abs(ao-T)+.25*Math.abs(ra)+(pa!==ca?3:0)+(pb!==cb?3:0);if(!best||sc<best.sc)best={sc,pa,pb}}
+    const pos=[];for(let i=0;i<N;i++)if(grp(i)===g){const a=aoa(s,sd,i,false);if(a!=null)pos.push(a)}
+    for(let pa=0;pa<4;pa++)for(let pb=0;pb<4;pb++){const dA=v[pa]-v[ca],dB=v[pb]-v[cb],err=pos.reduce((t,a)=>t+Math.abs(a-dA+dB-T),0)/pos.length,ra=(st.relA??0)+dA,sc=err+.15*Math.abs(ra)+(pa!==ca?1.5:0)+(pb!==cb?1.5:0);if(!best||sc<best.sc)best={sc,pa,pb}}
     s.lp[sd].A[g].p=best.pa;s.lp[sd].B[g].p=best.pb;if(best.pa!==ca||best.pb!==cb)ch++}));persist('sessions',s);
-    $('sugMsg').textContent=ch?`Suggested ${ch} riser change${ch>1?'s':''}: the fewest loops that bring each riser’s average AoA closest to target, keeping the A-line arc close to its shape. Check the profile before you cut anything.`:'No loop change improves the riser averages.';paint();charts.forEach(c=>c())};
+    $('sugMsg').textContent=ch?`Suggested ${ch} riser change${ch>1?'s':''}: the loops that bring every position in each riser closest to target, keeping the A-line arc close to its shape. What riser loops can’t reach is listed under “Line by line”.`:'No riser loop brings the positions closer to target. See “Line by line” for single lines.';paint();charts.forEach(c=>c())};
   $('done').onclick=()=>{const n={id:uid('s-'),gid:s.gid,wing:s.wing,date:today(),hours:s.hours,note:'Re-measure after loop changes',tol:s.tol,target:s.target,lv:lv(s).slice(),parent:s.id,created:Date.now(),
     m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:JSON.parse(JSON.stringify(s.lp))};['L','R'].forEach(sd=>['A','B'].forEach(l=>n.lp[sd][l].forEach(x=>x.c=x.p)));ST.cur=n.id;persist('sessions',n);cursor=0;go('measure')}}
 
