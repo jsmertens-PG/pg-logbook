@@ -4146,9 +4146,7 @@ function loops(){const s=S();
   <section class="card stickyfig"><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><div id="vd"></div></section>
   <details class="card" style="padding:10px 0" ${ST.loopLeg===false?"":"open"} id="lpd"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:650">Loop types at the maillon</summary>${loopLegend(s)}</details>
   <div class="rg" id="rg"></div>
-  <section class="card"><h3 style="font-size:20px">Line by line, after the riser loops</h3>
-  <p class="muted" style="margin:4px 0 8px">Positions still more than <input id="fineIn" inputmode="decimal" style="width:64px;min-height:36px;text-align:right" value="${fineOf(s)}"> mm off after the riser loops.</p>
-  <div id="fine"></div></section>
+  
   <section class="card"><h3 style="font-size:20px">Work list</h3><div id="work"></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div><p class="muted"></p></section>`;
   spanChart($('span'),s,'plan');
@@ -4160,10 +4158,10 @@ function loops(){const s=S();
     $('rg').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const d=b.dataset.p;s.lp[d[0]][d[1]][+d[2]].p=+d[3];persist('sessions',s);paint();charts.forEach(c=>c())});
     const rows=[];let nch=0;['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c],ch=x.p!==x.c;if(ch)nch++;
       rows.push(`<tr class="${ch?'wchg':''}"><td>${SIDE[sd]} ${l}R${g+1}</td><td>${ch?`<span class="lpc">${loopIcon(x.c,38)}${LN[x.c]}</span>`:LN[x.c]}</td><td>${ch?`<span class="lpc">${loopIcon(x.p,38)}${LN[x.p]}</span>`:'no change'}</td><td class="num">${ch?`${d>0?'+':''}${d} mm<span class="chs">${d<0?'shorter':'longer'}</span>`:''}</td></tr>`)})));
-    const fl=fineList(s);$('fine').innerHTML=fl.length?`<table class="wtab"><thead><tr><th>Pos</th><th style="text-align:right">AoA</th><th>Fix (mm)</th><th>or</th></tr></thead><tbody>${fl.map(r=>`<tr><td>${r.pos}</td><td class="num ${cls(r.a,s)}">${fmt(r.a)}</td><td class="mono"><b>${r.main}</b></td><td class="mono muted">${r.alt}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">All within ±${fineOf(s)} mm.</p>`;
+    if($('fine')){const fl=fineList(s);$('fine').innerHTML=fl.length?`<table class="wtab"><thead><tr><th>Pos</th><th style="text-align:right">AoA</th><th>Fix (mm)</th><th>or</th></tr></thead><tbody>${fl.map(r=>`<tr><td>${r.pos}</td><td class="num ${cls(r.a,s)}">${fmt(r.a)}</td><td class="mono"><b>${r.main}</b></td><td class="mono muted">${r.alt}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">All within ±${fineOf(s)} mm.</p>`;}
     $('work').innerHTML=`<p class="muted" style="margin:0 0 6px">${nch?`${nch} change${nch>1?'s':''}`:'No changes'}</p><div class="scroll"><table class="wtab"><thead><tr><th>Riser</th><th>Now</th><th>Plan</th><th style="text-align:right">Change</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;$('vd').innerHTML=rgTable(s,true)};
   paint();
-  $('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
+  if($('fineIn'))$('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
   $('rst').onclick=()=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);$('sugMsg').textContent='';paint();charts.forEach(c=>c())};
   $('sug').onclick=()=>{const v=lv(s),T=tgt(s);let ch=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const st=gs(s,sd,g,false);if(st.aoa==null)return;const ca=s.lp[sd].A[g].c,cb=s.lp[sd].B[g].c;let best=null;
     const gl=G(s.gid),pos=[];for(let i=0;i<N;i++)if(grp(i)===g){const a=aoa(s,sd,i,false);if(a!=null)pos.push({a,ra:riserOf(gl,'A',i),rb:riserOf(gl,'B',i)})}
