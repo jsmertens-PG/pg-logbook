@@ -381,9 +381,14 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
 
 /* phones: the four page tabs share the width equally */
 @media (max-width: 700px) {
-  nav.pages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  nav.pages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   nav.pages button { width: 100%; justify-content: center; text-align: center; padding: 9px 2px; font-size: 1rem; white-space: nowrap; }
 }
+
+/* small link to the Glider trim page, under the tabs */
+.trimlink { display: flex; justify-content: flex-end; margin: -6px 0 0; }
+.trimlink a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: 999px; background: #0b0b0b; color: #fff; font: 600 .8rem/1 var(--font-body, sans-serif); text-decoration: none; letter-spacing: .01em; }
+.trimlink a:focus-visible { outline: 2px solid var(--accent, #2e8b74); outline-offset: 2px; }
 </style>
 
 <div class="wrap" id="app">
@@ -399,8 +404,8 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
     <button type="button" data-page="flight">Flights</button>
     <button type="button" data-page="sites">Sites</button>
     <button type="button" data-page="explore">Trends</button>
-    <button type="button" onclick="location.href='trim.html'">Trim</button>
   </nav>
+  <div class="trimlink"><a href="trim.html">Glider trim ›</a></div>
 
   <div id="status" class="status" role="status">Everything is read in your browser. Nothing is uploaded.</div>
   <div id="sampleBanner" class="banner" hidden>These are example flights. Load your IGC folder (renamed or original XContest/Leonardo files, plus any XContest CSVs) to replace them with yours, or drag the folder onto this page.</div>
