@@ -278,7 +278,7 @@ function loopLegend(s){const v=lv(s);return`<div class="lpl">${LN.map((n,k)=>`<d
   <p class="muted" style="margin:6px 0 0;font-size:.8rem"></p>`}
 /* rigging: Ozone two-liner layout (Lyght; Photon assumed the same platform) */
 const T=(n,...c)=>({n,c}),LA=i=>({leaf:'A',i:i-1}),LB=i=>({leaf:'B',i:i-1}),LC=i=>({leaf:'C',i:i-1}),LX=(i,nm)=>({leaf:'C',i:i-1,nm});
-const RIG={ozone2:{stabB:11,aux:'AR3 riser',notes:['B12–13 (stabilo) hang on AR3: measure from AR3; riser loops can’t change AoA there.','A1–A8: measure the a point.','C lines move with their BR riser; not measured.'],
+const RIG={ozone2:{stabB:11,aux:'AR3 riser',notes:['B12–13 (stabilo) hang on AR3: measure from AR3; riser loops can’t change AoA there.','A1–A8: measure the A1a–A8a points (front tab), not the b tab behind.','C lines move with their BR riser; not measured.'],
   A:[{root:'A riser',k:0,t:T('AR1',T('AM1',LA(1),LA(2)),T('AM2',LA(3),LA(4)))},
      {root:'A riser',k:1,t:T('AR2',T('AM3',LA(5),LA(6)),T('AM4',LA(7),LA(8)))},
      {root:'AR3 riser',k:2,t:T('AR3',T('AML1',T('AM5',LA(9),LA(10)),LA(11)),T('AML2',T('AM6',LA(12),LB(12)),T('AM7',LA(13),LB(13))))}],
@@ -286,7 +286,7 @@ const RIG={ozone2:{stabB:11,aux:'AR3 riser',notes:['B12–13 (stabilo) hang on A
      {root:'B riser',k:1,t:T('BR2',T('BM3',LB(5),LC(5),LB(6),LC(6)),T('BM4',LB(7),LC(7),LB(8),LC(8)))},
      {root:'B riser',k:2,t:T('BR3',T('BRU3',T('BM5',LB(9),LB(10)),LB(11)))}]},
   ozone3:{stabB:12,aux:'A3 riser',bName:['B1','B2','B4','B5','B7','B8','B10','B11','B13','B14','B15','B16','B17','B18','B19'],
-    notes:['Positions follow the A lines (ribs): the rear line measured at each is the B line on the same rib (B1, B2, B4, B5, B7, B8, B10, B11, B13–B19).','B3, B6, B9, B12 sit between A ribs: not measured here; they move with BR1/BR2.','B17–19 (tip) hang on the A3 riser: measure from the A3 riser; riser loops can’t change AoA there.','A1–A8: measure the a point. C lines move with their BR riser; not measured.'],
+    notes:['Positions follow the A lines (ribs): the rear line measured at each is the B line on the same rib (B1, B2, B4, B5, B7, B8, B10, B11, B13–B19).','B3, B6, B9, B12 sit between A ribs: not measured here; they move with BR1/BR2.','B17–19 (tip) hang on the A3 riser: measure from the A3 riser; riser loops can’t change AoA there.','A1–A8: measure the A1a–A8a points (front tab), not the b tab behind. C lines move with their BR riser; not measured.'],
   A:[{root:'A riser',k:0,t:T('AR1',T('AM1',LA(1),LA(2)),T('AM2',LA(3),LA(4)))},
      {root:'A riser',k:1,t:T('AR2',T('AM3',LA(5),LA(6)),T('AM4',LA(7),LA(8)))},
      {root:'A3 riser',k:2,t:T('ARU3',T('AML1',T('AM5',LA(9),LA(10)),T('AM6',LA(11),LA(12))),T('AML2',T('AM7',LA(13),LA(14),LB(13),LB(14)),T('AM8',LA(15),LB(15))))}],
@@ -294,7 +294,7 @@ const RIG={ozone2:{stabB:11,aux:'AR3 riser',notes:['B12–13 (stabilo) hang on A
      {root:'B riser',k:1,t:T('BR2',T('BM3',LB(5),LB(6),LX(6.5,'B9')),T('BM4',LB(7),LB(8),LX(8.5,'B12')))},
      {root:'B riser',k:2,t:T('BRU3',T('BM5',LB(9),LB(10)),T('BM6',LB(11),LB(12)))}]},
   zeolite:{tipA:14,aux:'A2 riser',cName:'D',bName:['C1','C2','C3','C4','C5','C6','C7','C8','B9','B10','B11','B12','B13','B14','B15','B16','B17'],
-    notes:['Positions 1–8: the rear line on the B riser is C (C1–C8); B1–B8 sit on the A riser just behind A. From 9 out it is B.','A1–A8: measure the A point. D lines move with their BR riser; not measured.','A15–17 and B15–17 hang on AR4 (A2 riser): measure from the A2 riser; riser loops can’t change AoA there. AR4 has a factory single loop.'],
+    notes:['Positions 1–8: the rear line on the B riser is C (C1–C8); B1–B8 sit on the A riser just behind A. From 9 out it is B.','A1–A8: measure the A1–A8 points (front), not B1–B8 behind them. D lines move with their BR riser; not measured.','A15–17 and B15–17 hang on AR4 (A2 riser): measure from the A2 riser; riser loops can’t change AoA there. AR4 has a factory single loop.'],
   A:[{root:'A riser',k:0,t:T('AR1',T('AML1',LA(1),LA(2)),T('AML2',LA(3),LA(4)))},
      {root:'A riser',k:1,t:T('AR2',T('AML3',LA(5),LA(6)),T('AML4',LA(7),LA(8)))},
      {root:'A2 riser',k:2,t:T('AR3',T('AML5',T('AMU1',LA(9),LA(10)),T('AMU2',LA(11),LA(12))),T('AML6',LA(13),LA(14)))},
@@ -536,7 +536,7 @@ function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
   app.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{mTab=b.dataset.mt;measure()});$('toRes').onclick=()=>go('results');
   const body=$('mbody');
   if(mTab==='guided'){const paint=()=>{const [sd,l,i]=q[cursor],v=s.m[sd][l][i],f=g[l][i];
-    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${lname(g,l,i)}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Measure from ${(RIG[g.rig]&&RIG[g.rig].aux)||'AR3'}</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">a point</div>`:''}</div>
+    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${lname(g,l,i)}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Measure from ${(RIG[g.rig]&&RIG[g.rig].aux)||'AR3'}</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">${g.rig==='zeolite'?`A${i+1} point (front), not B${i+1} behind it`:`A${i+1}a point (front tab)`}</div>`:''}</div>
       <div><label class="muted" for="bigIn">Reading (mm)</label><input id="bigIn" inputmode="decimal" autocomplete="off" value="${v??''}"><div id="live" class="mono" style="min-height:24px;margin-top:6px;text-align:right"></div></div></div>
       ${hasRig(g)?`<details class="minirig" style="margin-top:8px" ${ST.miniRig===false?'':'open'}><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Line path</summary>${rigFull(g,l,i,sd)}</details>`:''}
       <div class="row" style="margin-top:10px"><button id="prev">Back</button><button id="skip" class="ghost">Skip</button><button class="pri" id="next" style="margin-left:auto">Next</button></div>
