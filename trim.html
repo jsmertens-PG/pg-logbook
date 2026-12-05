@@ -76,6 +76,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp table.vg { width: auto; margin: 6px 0 0; } #trimApp table.vg td, #trimApp table.vg th { padding: 3px 8px; text-align: center; } #trimApp table.vg td:first-child { font-weight: 600; }
 #trimApp .lpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin-top: 6px; }
 #trimApp .lpi { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; line-height: 1.3; }
+#trimApp .lgw { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 28px; }
 #trimApp .lpcap { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin-top: 6px; font-size: .9rem; }
 #trimApp .lpcap span { display: block; color: var(--muted); }
 #trimApp .lpo { margin-top: 14px; font-size: .85rem; width: 100%; } #trimApp .lpo td, #trimApp .lpo th { padding: 4px 6px; text-align: center !important; width: 20%; } #trimApp .lpo td:first-child, #trimApp .lpo th:first-child { text-align: left !important; width: 40%; }
@@ -488,7 +489,21 @@ function home(){const ss=Object.values(ST.sessions).sort((a,b)=>(b.date||'').loc
 /* setup */
 function chips(name,val,opts){return`<div class="seg" role="radiogroup">${opts.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===val}" data-${name}="${esc(v)}">${esc(l)}</button>`).join('')}</div>`}
 const segCss=`<style>#page-trim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink)}#page-trim .seg button{border:0;border-right:1px solid var(--line);min-height:40px;padding:0 12px;font-size:15px}#page-trim .seg button:last-child{border-right:0}#page-trim .seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}#page-trim .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}#page-trim .form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}</style>`;
-function loopGrid(s,key,ro){return`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px">${['L','R'].map(sd=>`<table><thead><tr><th>${SIDE[sd]}</th><th>A riser</th><th>B riser</th></tr></thead><tbody>${[0,1,2].map(g=>`<tr><td>${g+1} <span class="muted">· ${GRN()[g]}</span></td>${['A','B'].map(l=>`<td><select data-lp="${sd}${l}${g}" data-k="${key}" ${ro?'disabled':''} aria-label="${SIDE[sd]} ${l}R${g+1}" style="width:100%">${LN.map((n,k)=>`<option value="${k}" ${s.lp[sd][l][g][key]===k?'selected':''}>${n}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>`}
+function riserSketch(s,sd,key,hl){const g=G(s.gid),R=g&&RIG[g.rig],aux=!!(R&&R.aux),W=372,H=170,top=40,by=top+30;
+  const Ax=[38,98,aux?166:158],Bx=[238,296,354],sA=(Ax[0]+Ax[1])/2,sB=Bx[1];
+  const mail=(x,l,k,sx)=>{const v=s.lp[sd][l][k][key],on=hl===sd+l+k,col=RCOL[k],dim=hl&&!on?.4:1,c=carries(g,l,k).split(' ');
+    return`<g opacity="${dim}"><path d="M${x} ${by} L${sx} ${by+26}" stroke="#2b2b2b" stroke-width="4"/><line x1="${x}" x2="${x}" y1="${top}" y2="${c.length>1?26:18}" stroke="${col}" stroke-width="${on?3:1.6}"/>
+    <rect x="${x-19}" y="${top}" width="38" height="30" rx="8" fill="${on?col:'var(--surface)'}" stroke="${col}" stroke-width="2"/>
+    <text x="${x}" y="${top+12.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${on?'#fff':col}">${l}R${k+1}</text>
+    <text x="${x}" y="${top+25}" text-anchor="middle" font-size="10" font-weight="${v?700:400}" fill="${on?'#fff':v?'var(--ink)':'var(--muted)'}">${LS[v]}</text>
+    ${c.map((t,j)=>`<text x="${x}" y="${9+j*9}" text-anchor="middle" font-size="8.5" fill="var(--muted)">${t}</text>`).join('')}</g>`};
+  let h=`<rect x="${sA-6}" y="${by+24}" width="12" height="${H-by-24}" rx="3" fill="#2b2b2b"/><rect x="${sB-6}" y="${by+24}" width="12" height="${H-by-24}" rx="3" fill="#2b2b2b"/>
+    ${aux?`<path d="M${Ax[2]} ${by} L${Ax[2]-6} ${H-2}" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/><text x="${Ax[2]+2}" y="${H-24}" font-size="9" fill="var(--muted)">${R.aux}</text>`:''}
+    <text x="${sA+10}" y="${H-6}" font-size="10" fill="var(--muted)">A riser</text><text x="${sB+10}" y="${H-6}" font-size="10" fill="var(--muted)">B riser</text>`;
+  [0,1].forEach(k=>h+=mail(Ax[k],'A',k,sA));h+=aux?mail(Ax[2],'A',2,Ax[2]).replace(/<path d="M[^"]*" stroke="#2b2b2b" stroke-width="4"\/>/,''):mail(Ax[2],'A',2,sA);
+  [0,1,2].forEach(k=>h+=mail(Bx[k],'B',k,sB));
+  return`<svg viewBox="0 0 ${W} ${H}" class="rsk" role="img" aria-label="${SIDE[sd]} risers: current loops" style="width:100%;max-width:440px;display:block;margin:6px auto 6px">${h}</svg>`}
+function loopGrid(s,key,ro){return`<div class="lgw">${['L','R'].map(sd=>`<div class="lgs"><h4 style="margin:6px 0 0">${SIDE[sd]} risers</h4><div data-rsk="${sd}">${riserSketch(s,sd,key)}</div><table><thead><tr><th>Group</th><th>A riser</th><th>B riser</th></tr></thead><tbody>${[0,1,2].map(g=>`<tr><td><i style="display:inline-block;width:4px;height:16px;background:${RCOL[g]};vertical-align:middle;margin-right:6px"></i>${g+1} <span class="muted">· ${GRN()[g]}</span></td>${['A','B'].map(l=>`<td><select data-lp="${sd}${l}${g}" data-k="${key}" ${ro?'disabled':''} aria-label="${SIDE[sd]} ${l}R${g+1}" style="width:100%;border-left:3px solid ${RCOL[g]}">${LN.map((n,k)=>`<option value="${k}" ${s.lp[sd][l][g][key]===k?'selected':''}>${n}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}</div>`}
 function setup(){let s=S();const isNew=!s;
   if(isNew){const g=G(ST.lastG)||G('g-lyght-l');useG(g);s={id:uid('s-'),gid:g.id,wing:'My '+g.model+' '+g.size,date:today(),hours:'',note:'',tol:10,target:0,lv:defLV(g).slice(),m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:null,created:Date.now()};carry(s)}
   const draft=s;const models=[...new Set(gliders().map(g=>g.brand+' '+g.model))];
@@ -506,7 +521,9 @@ function setup(){let s=S();const isNew=!s;
   app.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const x=gliders().find(q=>q.brand+' '+q.model===b.dataset.model);draft.gid=x.id;if(isNew){draft.wing='My '+x.model+' '+x.size;draft.lv=defLV(x).slice();carry(draft)}paint()});
   app.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{draft.gid=b.dataset.size;const x=G(draft.gid);if(isNew){draft.wing='My '+x.model+' '+x.size;draft.lv=defLV(x).slice();carry(draft)}paint()});
   $('fWing').onchange=e=>{draft.wing=e.target.value.trim()||draft.wing;if(isNew){carry(draft);paint()}};
-  app.querySelectorAll('[data-lp]').forEach(el=>el.onchange=()=>{const [sd,l,g]=[el.dataset.lp[0],el.dataset.lp[1],+el.dataset.lp[2]],x=draft.lp[sd][l][g],was=x.c;x.c=+el.value;if(x.p===was)x.p=x.c;if(!isNew)persist('sessions',draft)});
+  const skDraw=(sd,hl)=>{const box=app.querySelector(`[data-rsk="${sd}"]`);if(box)box.innerHTML=riserSketch(draft,sd,'c',hl)};
+  app.querySelectorAll('[data-lp]').forEach(el=>{el.onchange=()=>{const [sd,l,g]=[el.dataset.lp[0],el.dataset.lp[1],+el.dataset.lp[2]],x=draft.lp[sd][l][g],was=x.c;x.c=+el.value;if(x.p===was)x.p=x.c;if(!isNew)persist('sessions',draft);skDraw(sd,el.dataset.lp)};
+    el.onfocus=()=>skDraw(el.dataset.lp[0],el.dataset.lp);el.onblur=()=>skDraw(el.dataset.lp[0])});
   if(!isNew)$('delBtn').onclick=e=>{const b=e.target;if(b.dataset.arm){removeObj('sessions',draft.id);ST.cur=null;saveLocal();go('home')}else{b.dataset.arm=1;b.textContent='Tap again to delete'}};
   $('startBtn').onclick=()=>{draft.date=$('fDate').value||today();draft.hours=$('fHours').value;draft.note=$('fNote').value;draft.wing=$('fWing').value.trim()||draft.wing;
     {const d=defLV(G(draft.gid));draft.lv=[0,+$('lv1').value||d[1],+$('lv2').value||d[2],+$('lv3').value||d[3]]}draft.tol=+$('fTol').value||10;draft.target=+$('fTgt').value||0;delete draft.carryNote;ST.lastG=draft.gid;ST.cur=draft.id;persist('sessions',draft);cursor=0;go('measure')}};
