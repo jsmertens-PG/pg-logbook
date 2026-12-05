@@ -3724,8 +3724,8 @@ const N=13,LN=['none','single','girth hitch','double'],LS=['—','1×','girth','
 const grp=i=>i<4?0:i<8?1:2,GRN=['1–4','5–8','9–13'];
 const LY={"XS":{"A":[6649,6554,6521,6551,6484,6358,6294,6306,6150,6038,5978,5917,5912],"B":[6611,6521,6487,6515,6450,6330,6265,6271,6137,6043,6002,5936,5936]},"S":{"A":[6979,6881,6846,6878,6806,6674,6607,6618,6449,6332,6267,6197,6191],"B":[6938,6844,6809,6838,6761,6635,6567,6572,6429,6330,6285,6216,6217]},"MS":{"A":[7259,7157,7121,7154,7077,6940,6869,6880,6702,6579,6510,6437,6431],"B":[7214,7117,7081,7110,7031,6900,6829,6834,6687,6584,6536,6457,6457]},"ML":{"A":[7521,7415,7378,7412,7331,7190,7117,7128,6946,6818,6746,6670,6663],"B":[7476,7376,7338,7369,7289,7153,7079,7084,6925,6817,6767,6691,6690]},"L":{"A":[7752,7643,7605,7639,7559,7412,7336,7347,7159,7027,6952,6872,6864],"B":[7707,7604,7566,7597,7524,7383,7306,7311,7152,7040,6989,6893,6892]}};
 const FL={A:[0,0,1],B:[1,1,1]};
-const BUILTIN=[...Object.keys(LY).map(sz=>({id:'g-lyght-'+sz.toLowerCase(),brand:'Ozone',model:'Lyght',size:sz,A:LY[sz].A,B:LY[sz].B,fl:FL,src:'Ozone Lyght line details (OzoneCAD, Sep 2024)',builtin:1})),
-  {id:'g-photon-xl',brand:'Ozone',model:'Photon',size:'XL',A:[8009,7898,7859,7894,7816,7665,7587,7597,7398,7260,7186,7102,7094],B:[7979,7872,7833,7865,7783,7638,7558,7562,7403,7285,7231,7124,7123],fl:FL,src:'Factory columns of your Photon XL trim sheet',builtin:1}];
+const BUILTIN=[...Object.keys(LY).map(sz=>({id:'g-lyght-'+sz.toLowerCase(),brand:'Ozone',model:'Lyght',size:sz,A:LY[sz].A,B:LY[sz].B,fl:FL,rig:'ozone2',src:'Ozone Lyght line details (OzoneCAD, Sep 2024)',builtin:1})),
+  {id:'g-photon-xl',brand:'Ozone',model:'Photon',size:'XL',A:[8009,7898,7859,7894,7816,7665,7587,7597,7398,7260,7186,7102,7094],B:[7979,7872,7833,7865,7783,7638,7558,7562,7403,7285,7231,7124,7123],fl:FL,rig:'ozone2',src:'Factory columns of your Photon XL trim sheet',builtin:1}];
 const mk=(LA,LB,RA,RB)=>({L:{A:LA,B:LB},R:{A:RA,B:RB}});
 const lpOf=(LAc,LBc,RAc,RBc,LAp,LBp,RAp,RBp)=>({L:{A:LAc.map((c,g)=>({c,p:LAp[g]})),B:LBc.map((c,g)=>({c,p:LBp[g]}))},R:{A:RAc.map((c,g)=>({c,p:RAp[g]})),B:RBc.map((c,g)=>({c,p:RBp[g]}))}});
 const nb=a=>a.concat([null,null]);
@@ -3774,9 +3774,66 @@ const G=id=>gliders().find(g=>g.id===id);
 const S=()=>ST.sessions[ST.cur];
 const lv=s=>s.lv||LV;
 const dl=(s,sd,l,g)=>{const x=s.lp[sd][l][g],v=lv(s);return v[x.p]-v[x.c]};
-function aoa(s,sd,i,after){const f=G(s.gid),a=s.m[sd].A[i],b=s.m[sd].B[i];if(!f||a==null||b==null||f.B[i]==null)return null;const g=grp(i);return (f.A[i]-f.B[i])-((a+(after?dl(s,sd,'A',g):0))-(b+(after?dl(s,sd,'B',g):0)))}
+/* rigging: Ozone two-liner layout (Lyght; Photon assumed the same platform) */
+const T=(n,...c)=>({n,c}),LA=i=>({leaf:'A',i:i-1}),LB=i=>({leaf:'B',i:i-1}),LC=i=>({leaf:'C',i:i-1});
+const RIG={ozone2:{
+  A:[{root:'A riser',k:0,t:T('AR1',T('AM1',LA(1),LA(2)),T('AM2',LA(3),LA(4)))},
+     {root:'A riser',k:1,t:T('AR2',T('AM3',LA(5),LA(6)),T('AM4',LA(7),LA(8)))},
+     {root:'AR3 riser',k:2,t:T('AR3',T('AML1',T('AM5',LA(9),LA(10)),LA(11)),T('AML2',T('AM6',LA(12),LB(12)),T('AM7',LA(13),LB(13))))}],
+  B:[{root:'B riser',k:0,t:T('BR1',T('BM1',LB(1),LC(1),LB(2),LC(2)),T('BM2',LB(3),LC(3),LB(4),LC(4)))},
+     {root:'B riser',k:1,t:T('BR2',T('BM3',LB(5),LC(5),LB(6),LC(6)),T('BM4',LB(7),LC(7),LB(8),LC(8)))},
+     {root:'B riser',k:2,t:T('BR3',T('BRU3',T('BM5',LB(9),LB(10)),LB(11)))}]}};
+function riserOf(g,l,i){if(g&&g.rig==='ozone2'&&l==='B'&&i>=11)return['A',2];return[l,grp(i)]}
+const lineDelta=(s,sd,l,i)=>{const [L,k]=riserOf(G(s.gid),l,i);return dl(s,sd,L,k)};
+function carries(g,L,k){const out={A:[],B:[]};['A','B'].forEach(l=>{for(let i=0;i<N;i++){const [r,kk]=riserOf(g,l,i);if(r===L&&kk===k)out[l].push(i+1)}});
+  const rng=a=>!a.length?'':a.length===1?a[0]:a[0]+'–'+a[a.length-1];return[out.A.length?'A'+rng(out.A):'',out.B.length?'B'+rng(out.B):''].filter(Boolean).join(', ')}
+const RCOL=['#2e8b74','#c26a1b','#6a4bb3'];
+function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const mini=!!o.mini,X=i=>40+(12-i)*50,YA=[16,85,128,163],YB=[528,455,405,370];
+  const leafPt=l=>l.leaf==='A'?[X(l.i),l.i<8?205:225]:l.leaf==='B'?[X(l.i),300]:[X(l.i)+12,322];
+  const leaves=n=>n.leaf?[n]:n.c.flatMap(leaves);
+  const hl=o.hl?`${o.hl[0]}${o.hl[1]}`:null;const onPath=n=>hl&&leaves(n).some(x=>x.leaf+x.i===hl);
+  let edges='',labels='',dots='';
+  const draw=(side,tr)=>{const col=RCOL[tr.k],Y=side==='A'?YA:YB;
+    const rootX=side==='A'?(tr.root==='AR3 riser'?430:470):400;
+    const walk=(n,px,py,d)=>{let x,y;if(n.leaf){[x,y]=leafPt(n);if(n.leaf==='A'&&n.i<8){y=190}}else{const ls=leaves(n);x=ls.reduce((t,q)=>t+leafPt(q)[0],0)/ls.length;y=Y[d]}
+      const on=onPath(n),op=hl&&!on?.22:1;edges+=`<path d="M${px} ${py}L${x} ${y}" stroke="${on?'var(--ink)':col}" stroke-width="${on?3.2:1.6}" opacity="${op}" fill="none"/>`;
+      if(!n.leaf&&!mini)labels+=`<text x="${(px+x)/2+(side==='A'?6:6)}" y="${(py+y)/2}" font-size="10" fill="var(--muted)" opacity="${op}">${n.n}</text>`;
+      if(n.leaf){const pts=n.leaf==='A'&&n.i<8?[[x-7,214,'a'],[x+7,234,'b']]:[[x,y,'']];
+        if(n.leaf==='A'&&n.i<8)pts.forEach(([qx,qy])=>edges+=`<path d="M${x} ${y}L${qx} ${qy}" stroke="${on?'var(--ink)':col}" stroke-width="${on?3:1.4}" opacity="${op}"/>`);
+        pts.forEach(([qx,qy,ab],k)=>{const fill=o.dots?o.dots(n.leaf,n.i):null;const big=on&&(n.leaf!=='A'||n.i>=8||ab==='a');
+          dots+=`<circle cx="${qx}" cy="${qy}" r="${big?6.5:4.2}" fill="${fill||'var(--surface)'}" stroke="${on?'var(--ink)':col}" stroke-width="${big?2.5:1.5}" opacity="${hl&&!on?.35:1}"/>`;
+          if(!mini&&ab!=='b')labels+=`<text x="${qx+7}" y="${qy+(n.leaf==='C'?12:-6)}" font-size="9" fill="var(--muted)">${n.leaf}${n.i+1}${ab}</text>`})}
+      else n.c.forEach(c=>walk(c,x,y,d+1))};
+    walk(tr.t,rootX,Y[0],1)};
+  R.A.forEach(t=>draw('A',t));R.B.forEach(t=>draw('B',t));
+  const ribs=Array.from({length:N},(_,i)=>`<line x1="${X(i)}" x2="${X(i)}" y1="198" y2="332" stroke="var(--line)"/><text x="${X(i)}" y="${mini?350:350}" text-anchor="middle" font-size="${mini?14:11}" fill="var(--muted)" font-family="var(--font-data)">${i+1}</text>`).join('');
+  const roots=mini?'':`<text x="476" y="14" font-size="12" fill="var(--ink)">A riser</text><text x="424" y="14" font-size="12" fill="var(--ink)" text-anchor="end">AR3 riser</text><text x="408" y="540" font-size="12" fill="var(--ink)">B riser</text>`;
+  return`<svg viewBox="0 0 690 548" role="img" aria-label="Rigging of the ${esc(g.model)}, half wing, tip at left, centre at right" style="width:100%;height:auto;display:block${mini?'':';min-width:600px'}">
+    <rect x="18" y="196" width="656" height="140" fill="var(--sunk)" rx="10"/>${ribs}${edges}${dots}${labels}${roots}
+    <circle cx="470" cy="16" r="5" fill="var(--ink)"/><circle cx="430" cy="16" r="5" fill="var(--ink)"/><circle cx="400" cy="528" r="5" fill="var(--ink)"/>
+    ${mini?'':`<text x="22" y="190" font-size="11" fill="var(--muted)">tip</text><text x="668" y="190" font-size="11" fill="var(--muted)" text-anchor="end">centre</text>`}</svg>`}
+function rigView(){const s=S(),g=(s&&G(s.gid))||G(ST.rigG)||G('g-lyght-l');let mode=ST.rigMode||'risers',side=ST.rigSide||'L';
+  const paint=()=>{const can=!!(s&&G(s.gid)===g);const dots=mode==='risers'||!can?null:(l,i)=>{if(l==='C')return null;const a=aoa(s,side,i,mode==='after');if(a==null)return null;return Math.abs(a-tgt(s))<=tol(s)?'var(--ink)':a>tgt(s)?'var(--t-fast)':'var(--t-slow)'};
+    app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">${esc(g.brand+' '+g.model)} rigging</h2><p class="muted">Half wing, tip at left and centre at right, A risers on top and the B riser below. Each colour is one riser group.${g.rig&&g.id!=='g-lyght-'+g.size.toLowerCase()?' Photon assumed to share the Lyght’s rigging (same platform).':''}</p></div>
+    ${RIG[g.rig]?`${can?`<div class="row" style="margin:6px 0">${chips('rm',mode,[['risers','Riser groups'],['now','AoA now'],['after','AoA after loops']])}${mode!=='risers'?chips('rs',side,[['L','Left'],['R','Right']]):''}</div>`:''}
+    <div class="scroll" style="border:1px solid var(--line)">${rigSvg(g,{dots})}</div>
+    <div class="row" style="margin:8px 0;gap:14px;font-size:.9rem">${[0,1,2].map(k=>`<span><i style="display:inline-block;width:14px;height:4px;background:${RCOL[k]};vertical-align:middle;margin-right:6px"></i>AR${k+1}: ${carries(g,'A',k)} · BR${k+1}: ${carries(g,'B',k)}</span>`).join('')}</div>
+    ${mode!=='risers'&&can?'<p class="muted">Dots: black within tolerance, blue fast, red slow, white not measured.</p>':''}
+    <section class="card"><h3>What the rigging means for trim</h3><ul style="margin:8px 0 0;padding-left:20px">
+      <li><b>AR1</b> carries A1–A4, <b>AR2</b> A5–A8, and the separate <b>AR3</b> riser A9–A13. <b>BR1</b> carries B1–B4, <b>BR2</b> B5–B8, <b>BR3</b> B9–B11. A riser loop shifts every line it carries by the same amount.</li>
+      <li><b>B12 and B13 hang on AR3</b> (through AM6 and AM7), not on the B riser. Measure them from the AR3 riser. Any AR3 loop moves A and B there together, so no riser loop changes the AoA at 12–13; only the AM6/AM7 cascades do. The app accounts for this in the profile and the loop suggestions.</li>
+      <li>A1–A8 each split into an <b>a</b> and a <b>b</b> attachment. Measure the <b>a</b> point, as in Ozone’s line chart.</li>
+      <li>C1–C8 share the BM cascades with the B lines (in Ozone’s chart they are column D). The check uses A and B only; a BR loop moves the C lines with them.</li>
+      <li>Brake lines (K…) and the collapse lines (Z…, run to the speed-system pulley) are not part of this check.</li></ul></section>`:`<p>No rigging diagram for this glider yet. The app groups riser 1 as positions 1–4, riser 2 as 5–8 and riser 3 as 9–13.</p>`}
+    <div class="row"><span class="muted">Glider:</span>${chips('rg2',g.id,gliders().filter(x=>RIG[x.rig]).map(x=>[x.id,x.model+' '+x.size]))}</div>`;
+    app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{mode=ST.rigMode=b.dataset.rm;saveLocal();paint()});
+    app.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{side=ST.rigSide=b.dataset.rs;saveLocal();paint()});
+    app.querySelectorAll('[data-rg2]').forEach(b=>b.onclick=()=>{ST.rigG=b.dataset.rg2;if(s&&s.gid!==ST.rigG){ST.cur=null}saveLocal();route()})};
+  paint()}
+
+function aoa(s,sd,i,after){const f=G(s.gid),a=s.m[sd].A[i],b=s.m[sd].B[i];if(!f||a==null||b==null||f.B[i]==null)return null;const g=grp(i);return (f.A[i]-f.B[i])-((a+(after?lineDelta(s,sd,'A',i):0))-(b+(after?lineDelta(s,sd,'B',i):0)))}
 function offset(s,l){const f=G(s.gid),d=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const v=s.m[sd][l][i];if(v!=null&&f[l][i]!=null)d.push(v-f[l][i])}});if(!d.length)return 0;d.sort((x,y)=>x-y);return d[d.length>>1]}
-function rel(s,sd,l,i,after){const f=G(s.gid),v=s.m[sd][l][i];if(v==null||f[l][i]==null)return null;return v+(after?dl(s,sd,l,grp(i)):0)-f[l][i]-offset(s,l)}
+function rel(s,sd,l,i,after){const f=G(s.gid),v=s.m[sd][l][i];if(v==null||f[l][i]==null)return null;return v+(after?lineDelta(s,sd,l,i):0)-f[l][i]-offset(s,l)}
 function gs(s,sd,g,after){let n=0,t=0,ra=0,rn=0;for(let i=0;i<N;i++){if(grp(i)!==g)continue;const v=aoa(s,sd,i,after);if(v!=null){t+=v;n++}const r=rel(s,sd,'A',i,after);if(r!=null){ra+=r;rn++}}return{aoa:n?t/n:null,relA:rn?ra/rn:null,n}}
 const tgt=s=>+s.target||0,tol=s=>+s.tol||10;
 const filled=s=>['L','R'].reduce((n,sd)=>n+['A','B'].reduce((m,l)=>m+s.m[sd][l].filter(v=>v!=null).length,0),0);
@@ -3828,10 +3885,10 @@ function symChart(svg,s){const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHe
 
 /* ---------- views ---------- */
 let app=null,view='home',mTab='guided',cursor=0;
-const STEPS=[['home','Checks'],['new','Setup'],['measure','Measure'],['results','Profile'],['loops','Loops'],['gliders','Gliders']];
+const STEPS=[['home','Checks'],['new','Setup'],['measure','Measure'],['results','Profile'],['loops','Loops'],['rig','Rigging'],['gliders','Gliders']];
 function route(){charts.length=0;ro.disconnect();if(['measure','results','loops'].includes(view)&&!S())view='home';
   root.innerHTML=`<nav class="tsteps" aria-label="Trim steps">${STEPS.map(([v,l])=>`<button type="button" data-go="${v}" ${v===view?'aria-current="page"':''} ${!S()&&['measure','results','loops'].includes(v)?'disabled':''}>${l}</button>`).join('')}<span class="tsync" id="tsync">${trimCanSync()?'Synced with Dropbox':'Saved on this device'}</span></nav><div id="app"></div>`;
-  app=$('app');({home,new:setup,measure,results,loops,gliders:glidersView})[view]()}
+  app=$('app');({home,new:setup,measure,results,loops,rig:rigView,gliders:glidersView})[view]()}
 const go=v=>{view=v;route();window.scrollTo(0,0)};
 root.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&root.contains(b)){e.preventDefault();go(b.dataset.go)}});
 /* home */
@@ -3890,12 +3947,14 @@ function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
   app.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{mTab=b.dataset.mt;measure()});$('toRes').onclick=()=>go('results');
   const body=$('mbody');
   if(mTab==='guided'){const paint=()=>{const [sd,l,i]=q[cursor],v=s.m[sd][l][i],f=g[l][i];
-    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · riser ${grp(i)+1} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${l}${i+1}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div></div>
+    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${l}${i+1}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Hangs on the AR3 riser: measure from AR3.</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">Measure the a point.</div>`:''}</div>
       <div><label class="muted" for="bigIn">Reading, lines + risers (mm)</label><input id="bigIn" inputmode="decimal" autocomplete="off" value="${v??''}"><div id="live" class="mono" style="min-height:24px;margin-top:6px;text-align:right"></div></div></div>
+      ${RIG[g.rig]?`<details class="minirig" style="margin-top:8px" ${ST.miniRig===false?'':'open'}><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Where this line runs</summary>${rigSvg(g,{mini:true,hl:[l,i]})}</details>`:''}
       <div class="row" style="margin-top:10px"><button id="prev">Back</button><button id="skip" class="ghost">Skip</button><button class="pri" id="next" style="margin-left:auto">Next</button></div>
       <div class="grid" aria-label="Progress">${['L','R'].map(sd2=>['A','B'].map(l2=>`<b>${sd2} ${l2}</b>`+Array.from({length:N},(_,k)=>{const qi=q.findIndex(x=>x[0]===sd2&&x[1]===l2&&x[2]===k);if(qi<0)return'<span></span>';const vv=s.m[sd2][l2][k];const a=aoa(s,sd2,k,false);
         const c=vv==null?'':suspicious(s,sd2,l2,k)?'sus':(a!=null&&Math.abs(a-tgt(s))>tol(s))?'out':'ok';return`<button class="cell ${c} ${qi===cursor?'cur':''}" data-q="${qi}" aria-label="${SIDE[sd2]} ${l2}${k+1}${vv!=null?' '+vv:''}">${k+1}</button>`}).join('')).join('')).join('')}</div>
       <p class="muted">Green: AoA within tolerance. Red: outside. Amber: reading far from the rest, check for a typo or a mis-hooked line.</p>`;
+    const mr=body.querySelector('.minirig');if(mr)mr.ontoggle=()=>{ST.miniRig=mr.open;saveLocal()};
     const inp=$('bigIn');const live=()=>{const x=inp.value.trim()===''?null:parseFloat(inp.value.replace(',','.'));if(x!=null&&isNaN(x))return;s.m[sd][l][i]=x;
       const a=aoa(s,sd,i,false),r=rel(s,sd,l,i,false);$('live').innerHTML=x==null?'':suspicious(s,sd,l,i)?'<span class="warnc">Check this reading</span>':`rel ${fmt(r)} · ${a!=null?`AoA <span class="${cls(a,s)}">${fmt(a)}</span>`:`AoA once ${l==='A'?'B':'A'}${i+1} is in`}`;
       $('cnt').textContent=filled(s)+'/'+total(s);persist('sessions',s)};
@@ -3953,7 +4012,7 @@ function loops(){const s=S();
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div><p class="muted">Starts a linked re-measure with these loops as the new current setup.</p></section>`;
   spanChart($('span'),s,'plan');
   const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc"><h4><span>${SIDE[sd]} riser ${g+1} <span class="muted">· ${GRN[g]}</span></span><span class="mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span> → <b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></h4>
-    ${['A','B'].map(l=>{const x=s.lp[sd][l][g];return`<div class="l">${l}${g+1} · now ${LN[x.c]}</div><div class="seg" role="radiogroup" aria-label="${SIDE[sd]} ${l}${g+1} plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}</div>`}).join('')}</div>`}).join('')).join('');
+    ${['A','B'].map(l=>{const x=s.lp[sd][l][g];return`<div class="l">${l}R${g+1} <span style="opacity:.8">(${carries(G(s.gid),l,g)})</span> · now ${LN[x.c]}</div><div class="seg" role="radiogroup" aria-label="${SIDE[sd]} ${l}${g+1} plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}</div>`}).join('')}</div>`}).join('')).join('');
     $('rg').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const d=b.dataset.p;s.lp[d[0]][d[1]][+d[2]].p=+d[3];persist('sessions',s);paint();charts.forEach(c=>c())});
     const rows=[];let nch=0;['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c],ch=x.p!==x.c;if(ch)nch++;
       rows.push(`<tr class="${ch?'wchg':''}"><td>${SIDE[sd]} ${l}R${g+1}</td><td>${LN[x.c]}</td><td>${ch?LN[x.p]:'no change'}</td><td class="num">${ch?`${d>0?'+':''}${d} mm<span class="chs">${d<0?'shorter':'longer'}</span>`:''}</td></tr>`)})));
@@ -3963,8 +4022,9 @@ function loops(){const s=S();
   $('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
   $('rst').onclick=()=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);$('sugMsg').textContent='';paint();charts.forEach(c=>c())};
   $('sug').onclick=()=>{const v=lv(s),T=tgt(s);let ch=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const st=gs(s,sd,g,false);if(st.aoa==null)return;const ca=s.lp[sd].A[g].c,cb=s.lp[sd].B[g].c;let best=null;
-    const pos=[];for(let i=0;i<N;i++)if(grp(i)===g){const a=aoa(s,sd,i,false);if(a!=null)pos.push(a)}
-    for(let pa=0;pa<4;pa++)for(let pb=0;pb<4;pb++){const dA=v[pa]-v[ca],dB=v[pb]-v[cb],err=pos.reduce((t,a)=>t+Math.abs(a-dA+dB-T),0)/pos.length,ra=(st.relA??0)+dA,sc=err+.15*Math.abs(ra)+(pa!==ca?1.5:0)+(pb!==cb?1.5:0);if(!best||sc<best.sc)best={sc,pa,pb}}
+    const gl=G(s.gid),pos=[];for(let i=0;i<N;i++)if(grp(i)===g){const a=aoa(s,sd,i,false);if(a!=null)pos.push({a,ra:riserOf(gl,'A',i),rb:riserOf(gl,'B',i)})}
+    if(!pos.length)return;
+    for(let pa=0;pa<4;pa++)for(let pb=0;pb<4;pb++){const dA=v[pa]-v[ca],dB=v[pb]-v[cb],sh=r=>r[1]!==g?0:r[0]==='A'?dA:dB,err=pos.reduce((t,p)=>t+Math.abs(p.a-sh(p.ra)+sh(p.rb)-T),0)/pos.length,ra=(st.relA??0)+dA,sc=err+.15*Math.abs(ra)+(pa!==ca?1.5:0)+(pb!==cb?1.5:0);if(!best||sc<best.sc)best={sc,pa,pb}}
     s.lp[sd].A[g].p=best.pa;s.lp[sd].B[g].p=best.pb;if(best.pa!==ca||best.pb!==cb)ch++}));persist('sessions',s);
     $('sugMsg').textContent=ch?`Suggested ${ch} riser change${ch>1?'s':''}: the loops that bring every position in each riser closest to target, keeping the A-line arc close to its shape. What riser loops can’t reach is listed under “Line by line”.`:'No riser loop brings the positions closer to target. See “Line by line” for single lines.';paint();charts.forEach(c=>c())};
   $('done').onclick=()=>{const n={id:uid('s-'),gid:s.gid,wing:s.wing,date:today(),hours:s.hours,note:'Re-measure after loop changes',tol:s.tol,target:s.target,lv:lv(s).slice(),parent:s.id,created:Date.now(),
