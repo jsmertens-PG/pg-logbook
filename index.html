@@ -399,6 +399,7 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
 #trimApp .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #trimApp .card { border-top: 1px solid var(--ink); padding: 16px 0 20px; margin: 0; background: none; box-shadow: none; border-radius: 0; width: auto; display: block; }
 #trimApp .scroll { overflow-x: auto; }
+#trimApp table.vg { width: auto; margin: 6px 0 0; } #trimApp table.vg td, #trimApp table.vg th { padding: 3px 8px; text-align: center; } #trimApp table.vg td:first-child { font-weight: 600; }
 #trimApp .lpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin-top: 6px; }
 #trimApp .lpi { display: flex; gap: 10px; align-items: center; line-height: 1.3; }
 #trimApp .lpc { display: inline-flex; align-items: center; gap: 4px; }
@@ -611,7 +612,7 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
   <!-- 5 · Glider trim: relative A/B line check and riser loops -->
   <div id="page-trim" class="page" hidden>
     <section class="panel">
-      <header><h2><svg class="tlogo" viewBox="0 0 512 512" aria-hidden="true" style="width:30px;height:30px;vertical-align:-7px;margin-right:6px"><use href="#trimLogo"/></svg>Glider trim <span class="q">Is my wing still in trim?</span></h2><span class="note">A/B lines + risers · relative to factory · saved here and in Dropbox</span></header>
+      <header><h2><svg class="tlogo" viewBox="0 0 512 512" aria-hidden="true" style="width:30px;height:30px;vertical-align:-7px;margin-right:6px"><use href="#trimLogo"/></svg>Glider trim <span class="q">Is my wing still in trim?</span></h2><span class="note">Relative A/B trim</span></header>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="trimLogo" viewBox="0 0 512 512">
   <circle cx="256" cy="256" r="256" fill="#d6efe6"/><circle cx="256" cy="256" r="232" fill="none" stroke="#2e8b74" stroke-width="10" stroke-opacity=".5"/>
   <g stroke="#2b1d14" stroke-width="5" opacity=".75" fill="none"><path d="M128 214L236 338"/><path d="M190 196L246 338"/><path d="M322 196L266 338"/><path d="M384 214L276 338"/></g>
@@ -3853,7 +3854,7 @@ function loopIcon(k,px=64){
     fronts+=cord(`M${xs[n-1]} ${top} C${xs[n-1]+2} ${top-10} 66 30 63 21`);}
   return`<svg viewBox="0 0 120 160" width="${px*120/160}" height="${px}" aria-hidden="true" style="display:block;flex:none">${backs}${mail}${fronts}</svg>`}
 function loopLegend(s){const v=lv(s);return`<div class="lpl">${LN.map((n,k)=>`<div class="lpi">${loopIcon(k,96)}<div><b>${n}</b><br><span class="muted mono">${k?v[k]+' mm':'0 mm'}</span><br><span class="muted" style="font-size:.8rem">${['eye round once','one extra turn','lark’s head hitch','two extra turns'][k]}</span></div></div>`).join('')}</div>
-  <p class="muted" style="margin:6px 0 0;font-size:.8rem">Schematic. Lengths are the values you set under Setup; measure your own loops once.</p>`}
+  <p class="muted" style="margin:6px 0 0;font-size:.8rem"></p>`}
 /* rigging: Ozone two-liner layout (Lyght; Photon assumed the same platform) */
 const T=(n,...c)=>({n,c}),LA=i=>({leaf:'A',i:i-1}),LB=i=>({leaf:'B',i:i-1}),LC=i=>({leaf:'C',i:i-1});
 const RIG={ozone2:{
@@ -3894,17 +3895,17 @@ function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const mini=!!o.mini,X=
     ${mini?'':`<text x="22" y="190" font-size="11" fill="var(--muted)">tip</text><text x="668" y="190" font-size="11" fill="var(--muted)" text-anchor="end">centre</text>`}</svg>`}
 function rigView(){const s=S(),g=(s&&G(s.gid))||G(ST.rigG)||G('g-lyght-l');let mode=ST.rigMode||'risers',side=ST.rigSide||'L';
   const paint=()=>{const can=!!(s&&G(s.gid)===g);const dots=mode==='risers'||!can?null:(l,i)=>{if(l==='C')return null;const a=aoa(s,side,i,mode==='after');if(a==null)return null;return Math.abs(a-tgt(s))<=tol(s)?'var(--ink)':a>tgt(s)?'var(--t-fast)':'var(--t-slow)'};
-    app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">${esc(g.brand+' '+g.model)} rigging</h2><p class="muted">Half wing, tip at left and centre at right, A risers on top and the B riser below. Each colour is one riser group.${g.rig&&g.id!=='g-lyght-'+g.size.toLowerCase()?' Photon assumed to share the Lyght’s rigging (same platform).':''}</p></div>
+    app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">${esc(g.brand+' '+g.model)} rigging</h2><p class="muted">Half wing, tip left. Colour = riser group.${g.rig&&g.id!=='g-lyght-'+g.size.toLowerCase()?' Photon assumed to share the Lyght’s rigging (same platform).':''}</p></div>
     ${RIG[g.rig]?`${can?`<div class="row" style="margin:6px 0">${chips('rm',mode,[['risers','Riser groups'],['now','AoA now'],['after','AoA after loops']])}${mode!=='risers'?chips('rs',side,[['L','Left'],['R','Right']]):''}</div>`:''}
     <div class="scroll" style="border:1px solid var(--line)">${rigSvg(g,{dots})}</div>
     <div class="row" style="margin:8px 0;gap:14px;font-size:.9rem">${[0,1,2].map(k=>`<span><i style="display:inline-block;width:14px;height:4px;background:${RCOL[k]};vertical-align:middle;margin-right:6px"></i>AR${k+1}: ${carries(g,'A',k)} · BR${k+1}: ${carries(g,'B',k)}</span>`).join('')}</div>
-    ${mode!=='risers'&&can?'<p class="muted">Dots: black within tolerance, blue fast, red slow, white not measured.</p>':''}
-    <section class="card"><h3>What the rigging means for trim</h3><ul style="margin:8px 0 0;padding-left:20px">
-      <li><b>AR1</b> carries A1–A4, <b>AR2</b> A5–A8, and the separate <b>AR3</b> riser A9–A13. <b>BR1</b> carries B1–B4, <b>BR2</b> B5–B8, <b>BR3</b> B9–B11. A riser loop shifts every line it carries by the same amount.</li>
-      <li><b>B12 and B13 (stabilo) hang on AR3</b> through AM6 and AM7, not on the B riser. Measure them from the AR3 riser, or skip them. An AR3 loop moves A and B there together, so no riser loop changes the AoA at 12–13; the app accounts for this.</li>
-      <li>A1–A8 each split into an <b>a</b> and a <b>b</b> attachment. Measure the <b>a</b> point, as in Ozone’s line chart.</li>
-      <li>C1–C8 share the BM cascades with the B lines (in Ozone’s chart they are column D). The check uses A and B only; a BR loop moves the C lines with them.</li>
-      <li>Brake lines (K…) and the collapse lines (Z…, run to the speed-system pulley) are not part of this check.</li></ul></section>`:`<p>No rigging diagram for this glider yet. The app groups riser 1 as positions 1–4, riser 2 as 5–8 and riser 3 as 9–13.</p>`}
+    ${mode!=='risers'&&can?'<p class="muted">Black in tolerance · blue fast · red slow</p>':''}
+    <section class="card"><h3>For trimming</h3><ul style="margin:8px 0 0;padding-left:20px">
+      
+      <li>B12–13 (stabilo) hang on AR3: measure from AR3; riser loops can’t change AoA there.</li>
+      <li>A1–A8: measure the a point.</li>
+      <li>C lines move with their BR riser; not measured.</li>
+      </ul></section>`:`<p>No rigging diagram for this glider.</p>`}
     <div class="row"><span class="muted">Glider:</span>${chips('rg2',g.id,gliders().filter(x=>RIG[x.rig]).map(x=>[x.id,x.model+' '+x.size]))}</div>`;
     app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{mode=ST.rigMode=b.dataset.rm;saveLocal();paint()});
     app.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{side=ST.rigSide=b.dataset.rs;saveLocal();paint()});
@@ -3928,16 +3929,18 @@ function suspicious(s,sd,l,i){const f=G(s.gid),v=s.m[sd][l][i];return v!=null&&f
 
 const fineOf=s=>+s.fine||3;
 function fineList(s){const T=tgt(s),f=fineOf(s),out=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const a=aoa(s,sd,i,true);if(a==null||Math.abs(a-T)<=f)continue;const d=Math.round(Math.abs(a-T)),slow=a<T;
-    const rA=rel(s,sd,'A',i,true)??0,rB=rel(s,sd,'B',i,true)??0;
-    // slow: (A−B) too large → A relatively long or B relatively short; fast: the opposite
-    const useA=slow?rA>=-rB:-rA>=rB;
-    const act=useA?`${slow?'shorten':'lengthen'} A${i+1} by about ${d} mm`:`${slow?'lengthen':'shorten'} B${i+1} by about ${d} mm`;
-    const alt=useA?`or ${slow?'lengthen':'shorten'} B${i+1}`:`or ${slow?'shorten':'lengthen'} A${i+1}`;
-    out.push(`${SIDE[sd]} ${i+1} · ${fmt(a)} mm, ${slow?'slow':'fast'}: ${act} (${alt}).`)}});return out}
+    const rA=rel(s,sd,'A',i,true)??0,rB=rel(s,sd,'B',i,true)??0,useA=slow?rA>=-rB:-rA>=rB;
+    // slow: shorten A or lengthen B; fast: the opposite. Pick the line that is off in that direction.
+    const fix=(l,sh)=>`${l}${i+1} ${sh?'−':'+'}${d}`;
+    out.push({pos:sd+(i+1),a,main:useA?fix('A',slow):fix('B',!slow),alt:useA?fix('B',!slow):fix('A',slow)})}});return out}
+function outCount(s,after){let n=0,m=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const v=gs(s,sd,g,after).aoa;if(v==null)return;m++;if(Math.abs(v-tgt(s))>tol(s))n++}));return!m?'No A/B pairs yet':n?`${n} of ${m} risers out`:'In trim'}
+function vgrid(s,after){let worst=null;['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const v=aoa(s,sd,i,after);if(v!=null&&(!worst||Math.abs(v-tgt(s))>Math.abs(worst.v-tgt(s))))worst={v,sd,i}}});
+  const cell=(sd,g)=>{const v=gs(s,sd,g,after).aoa;return`<td class="num ${cls(v,s)}" style="border-left:3px solid ${RCOL[g]}"><b>${fmt(v)}</b></td>`};
+  return`<table class="vg"><thead><tr><th>${after?'After':'AoA'}</th><th>R1</th><th>R2</th><th>R3</th><th>Worst</th></tr></thead><tbody>${['L','R'].map(sd=>`<tr><td>${sd}</td>${[0,1,2].map(g=>cell(sd,g)).join('')}${sd==='L'?`<td rowspan="2" class="num ${worst?cls(worst.v,s):''}"><b>${worst?fmt(worst.v):'–'}</b><br><span class="muted">${worst?worst.sd+(worst.i+1):''}</span></td>`:''}</tr>`).join('')}</tbody></table>`}
 function verdict(s,after){const t=tol(s),bad=[];let worst=null;
   ['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const st=gs(s,sd,g,after);if(st.aoa==null)return;const d=st.aoa-tgt(s);if(Math.abs(d)>t)bad.push(`${SIDE[sd].toLowerCase()} riser ${g+1} is ${Math.abs(Math.round(d))} mm ${d>0?'fast':'slow'}`)}));
   ['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const v=aoa(s,sd,i,after);if(v!=null&&(!worst||Math.abs(v-tgt(s))>Math.abs(worst.v-tgt(s))))worst={v,sd,i}}});
-  if(!worst)return'No complete A/B pairs yet. Measure both A and B at a position to see its AoA.';
+  if(!worst)return'No A/B pairs measured yet.';
   const w=`Largest single position: ${SIDE[worst.sd].toLowerCase()} ${worst.i+1} at ${fmt(worst.v)} mm.`;
   return bad.length?`${bad.length} of 6 riser groups outside ±${t} mm: ${bad.join('; ')}. ${w}`:`All riser groups within ±${t} mm of target. ${w}`}
 
@@ -3960,10 +3963,17 @@ function spanChart(svg,s,mode){const draw=()=>{const Wd=svg.clientWidth,H=svg.cl
     if(!nar||i%2===0||i===N-1)h+=`<text x="${x+cw/2}" y="${H-pb+13}" text-anchor="middle" font-size="10" font-family="JetBrains Mono" fill="var(--muted)">${i+1}</text>`});
   h+=`<text x="${pl+cw*6.5}" y="${H-5}" text-anchor="middle" font-size="12" fill="var(--ink)">Left wing · tip → centre</text><text x="${pl+cw*19.5}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--ink)">Right wing · centre → tip</text>`;
   svg.innerHTML=h};charts.push(draw);ro.observe(svg);draw()}
-function symChart(svg,s){const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;const pl=30,pb=22,pt=10,cw=(Wd-pl-6)/N;let mx=8;const d=[];
+function symChart(svg,s){const CA='#3d6db5',CB='#d08a1e';const draw=()=>{const Wd=svg.clientWidth;if(!Wd)return;const t=tol(s),rh=24,top=34,H=top+N*rh+8;svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.style.height=H+'px';
+  const lab=74,cx=lab+(Wd-lab)/2,half=(Wd-lab)/2-30;let mx=Math.max(t*1.5,8);const d=[];
   for(let i=0;i<N;i++){const a=s.m.L.A[i]!=null&&s.m.R.A[i]!=null?s.m.L.A[i]-s.m.R.A[i]:null,b=s.m.L.B[i]!=null&&s.m.R.B[i]!=null?s.m.L.B[i]-s.m.R.B[i]:null;d.push([a,b]);[a,b].forEach(v=>{if(v!=null)mx=Math.max(mx,Math.abs(v)+2)})}
-  const y=v=>pt+(H-pt-pb)/2-v*(H-pt-pb)/(2*mx),y0=y(0);let h=`<line x1="${pl}" x2="${Wd-6}" y1="${y0}" y2="${y0}" stroke="var(--ink)"/><text x="${pl-4}" y="${y(mx*.8)+4}" font-size="10" text-anchor="end" fill="var(--muted)" font-family="JetBrains Mono">+${Math.round(mx*.8)}</text><text x="${pl-4}" y="${y(-mx*.8)+4}" font-size="10" text-anchor="end" fill="var(--muted)" font-family="JetBrains Mono">−${Math.round(mx*.8)}</text>`;
-  d.forEach(([a,b],i)=>{const x=pl+i*cw,w=Math.max(2,cw*.3);[[a,'var(--ink)',0],[b,'var(--t-mint)',1]].forEach(([v,c,k])=>{if(v==null)return;h+=`<rect x="${x+cw*.18+k*(w+2)}" y="${Math.min(y(v),y0)}" width="${w}" height="${Math.max(1.5,Math.abs(y(v)-y0))}" fill="${c}"/>`});h+=`<text x="${x+cw/2}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono">${i+1}</text>`});
+  const X=v=>cx-v*half/mx; // left longer (positive) draws to the left
+  let h=`<rect x="${X(t)}" y="${top-4}" width="${X(-t)-X(t)}" height="${N*rh+4}" fill="var(--t-band)"/>
+    <text x="${lab+2}" y="12" font-size="11" fill="var(--ink)" font-weight="600">◀ left longer</text><text x="${Wd-4}" y="12" font-size="11" fill="var(--ink)" font-weight="600" text-anchor="end">right longer ▶</text>
+    <text x="${cx}" y="26" font-size="10" fill="var(--muted)" text-anchor="middle">±${t} mm</text><line x1="${cx}" x2="${cx}" y1="${top-4}" y2="${top+N*rh}" stroke="var(--ink)"/>`;
+  d.forEach(([a,b],i)=>{const y=top+i*rh,g=grp(i);
+    h+=`<rect x="0" y="${y+3}" width="4" height="${rh-6}" fill="${RCOL[g]}"/><text x="9" y="${y+rh/2+4}" font-size="11" fill="var(--ink)" font-family="var(--font-data)">${i+1}</text><text x="28" y="${y+rh/2+4}" font-size="10" fill="var(--muted)">${i===0?'centre':i===N-1?'tip':''}</text>`;
+    [[a,CA,0],[b,CB,1]].forEach(([v,c,k])=>{if(v==null)return;const yy=y+3+k*9,x0=Math.min(X(v),cx),w=Math.max(1.5,Math.abs(X(v)-cx));
+      h+=`<rect x="${x0}" y="${yy}" width="${w}" height="8" fill="${c}"/>`;if(Math.abs(v)>=1)h+=`<text x="${v>0?x0-3:x0+w+3}" y="${yy+7.5}" font-size="9" fill="${Math.abs(v)>t?'var(--t-slow)':'var(--muted)'}" text-anchor="${v>0?'end':'start'}" font-family="var(--font-data)">${Math.abs(v)}</text>`})});
   svg.innerHTML=h};charts.push(draw);ro.observe(svg);draw()}
 
 /* ---------- views ---------- */
@@ -3977,11 +3987,11 @@ const go=v=>{view=v;route();window.scrollTo(0,0)};
 root.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&root.contains(b)){e.preventDefault();go(b.dataset.go)}});
 /* home */
 const EX='s-photon-2025-01-pre';
-const EXNOTE={'s-photon-2025-01-pre':'Example from your trim spreadsheet: the Photon XL on Jan 12, 2025, before trimming. Riser 1 reads slow on both sides, most on the right. Open Loops to see the plan you made then (B1 loops taken out), and the re-measure check on the same day for the result.','s-photon-2025-01-post':'Example from your trim spreadsheet: the Photon XL re-measured on Jan 12, 2025, after the B1 loops came out. Riser 1 on the right still reads a little slow; Loops shows the follow-up you had planned.','s-photon-2024-02':'Example from your trim spreadsheet: the Photon XL in February 2024.'};
+const EXNOTE={'s-photon-2025-01-pre':'Example: Photon XL, Jan 12 2025, before trimming.','s-photon-2025-01-post':'Example: Photon XL, Jan 12 2025, after trimming.','s-photon-2024-02':'Example: Photon XL, Feb 2024.'};
 function home(){const ss=Object.values(ST.sessions).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));const by={};ss.forEach(s=>(by[s.wing||'Wing']=by[s.wing||'Wing']||[]).push(s));
   const last=ss.find(s=>G(s.gid)&&filled(s)<total(s)*.9);
   app.innerHTML=`<style>#page-trim .hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;padding:28px 0 22px}#page-trim .hero svg{width:100%;max-width:220px;justify-self:end}#page-trim .hero h1{font-size:clamp(34px,6vw,52px)}@media(max-width:600px){#page-trim .hero{grid-template-columns:1fr 110px;gap:12px}#page-trim .hero svg{max-width:110px}}#page-trim .sess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;min-height:56px}#page-trim .sess:hover{background:var(--sunk)}#page-trim .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid var(--line)}#page-trim .srow .sess,#page-trim .srow .sess:hover{border:0;box-shadow:none;border-radius:0}#page-trim .srow .sess:hover{background:var(--sunk)}#page-trim .sdel{min-height:40px;padding:0 10px;font-size:.85rem;border-color:var(--line);color:var(--muted)}#page-trim .sdel.arm{border-color:var(--t-slow);color:var(--t-slow)}#page-trim .exnote{border-left:3px solid var(--t-mint);padding:8px 12px;background:var(--t-mintbg);margin:10px 0}#page-trim .pill{font:500 12px/1 "JetBrains Mono",monospace;padding:5px 7px;border:1px solid var(--line);white-space:nowrap}@media(max-width:600px){#page-trim .sess{grid-template-columns:1fr}#page-trim .sess .row{justify-content:start!important}}</style>
-  <div class="hero"><div><h2 class="th1">Trim your wing, the relative way.</h2><p class="muted" style="font-size:16px;max-width:52ch">Measure A and B lines with your laser, read the AoA profile across the span, and plan riser loops. Every check is saved automatically.</p>
+  <div class="hero"><div><h2 class="th1">Trim your wing, the relative way.</h2>
   <div class="row"><button class="pri" id="newChk">New trim check</button>${last?`<button id="cont">Continue ${esc(last.wing)} · ${esc(last.date)}</button>`:''}${ST.sessions[EX]?'<button class="ghost" id="exBtn">See an example</button>':''}<button class="ghost" data-go="gliders">Glider library</button></div></div>
   <svg viewBox="0 0 512 512" aria-hidden="true"><use href="#trimLogo"/></svg></div>
   ${Object.entries(by).map(([w,list])=>`<section class="card"><h2 style="font-family:var(--font-body);font-weight:700;font-size:1.4rem;margin-bottom:6px">${esc(w)}</h2>${list.map(s=>{const g=G(s.gid),f=filled(s),T=g?total(s):0;let out=0;if(g)['L','R'].forEach(sd=>[0,1,2].forEach(k=>{const v=gs(s,sd,k,false).aoa;if(v!=null&&Math.abs(v-tgt(s))>tol(s))out++}));
@@ -3999,7 +4009,7 @@ function setup(){let s=S();const isNew=!s;
   if(isNew){const g=G(ST.lastG)||G('g-lyght-l');s={id:uid('s-'),gid:g.id,wing:'My '+g.model+' '+g.size,date:today(),hours:'',note:'',tol:10,target:0,lv:LV.slice(),m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:null,created:Date.now()};carry(s)}
   const draft=s;const models=[...new Set(gliders().map(g=>g.brand+' '+g.model))];
   const paint=()=>{const g=G(draft.gid),sizes=gliders().filter(x=>x.brand+' '+x.model===g.brand+' '+g.model);
-  app.innerHTML=segCss+`<div style="padding:26px 0 8px"><h2 class="th1">${isNew?'New trim check':'Check setup'}</h2><p class="muted">Pick the wing, then tell the app which loops are on the risers right now. Your measurements will include them.</p></div>
+  app.innerHTML=segCss+`<div style="padding:26px 0 8px"><h2 class="th1">${isNew?'New trim check':'Check setup'}</h2></div>
   <section class="card"><h3 style="font-size:20px;margin-bottom:10px">Glider</h3>${chips('model',g.brand+' '+g.model,models.map(m=>[m,m]))}<div style="height:8px"></div>${chips('size',g.id,sizes.map(x=>[x.id,x.size]))}
   <p class="muted" style="margin:8px 0 0">Factory reference: ${esc(g.src)}. <button type="button" class="linkb" data-go="gliders">Add another glider</button></p></section>
   <section class="card"><div class="form"><label>Wing name<input id="fWing" value="${esc(draft.wing)}"></label><label>Date<input id="fDate" type="date" value="${esc(draft.date)}"></label><label>Airtime (h)<input id="fHours" inputmode="decimal" value="${esc(draft.hours??'')}"></label><label>Notes<input id="fNote" value="${esc(draft.note||'')}" placeholder="line set, conditions, who helped"></label></div></section>
@@ -4007,7 +4017,7 @@ function setup(){let s=S();const isNew=!s;
   <details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Loop sizes, tolerance and target</summary><div class="form" style="margin-top:8px">
   <label>Single loop (mm)<input id="lv1" inputmode="decimal" value="${lv(draft)[1]}"></label><label>Girth hitch (mm)<input id="lv2" inputmode="decimal" value="${lv(draft)[2]}"></label><label>Double loop (mm)<input id="lv3" inputmode="decimal" value="${lv(draft)[3]}"></label>
   <label>Tolerance ± (mm)<input id="fTol" inputmode="decimal" value="${tol(draft)}"></label><label>Target AoA (mm, + = faster)<input id="fTgt" inputmode="decimal" value="${tgt(draft)}"></label></div>
-  <p class="muted">Your sheet uses −9 for a single loop. Ozone’s line details give 11 mm for the factory loop at the maillon. Use what you measure on your own loops.</p></details></section>
+  <p class="muted">Ozone lists the factory loop as 11 mm; your sheet uses 9.</p></details></section>
   <div class="row" style="padding-top:8px"><button class="pri" id="startBtn">${isNew?'Start measuring':'Save and measure'}</button>${isNew?'':'<button class="ghost" id="delBtn">Delete this check</button>'}</div>`;
   app.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const x=gliders().find(q=>q.brand+' '+q.model===b.dataset.model);draft.gid=x.id;if(isNew){draft.wing='My '+x.model+' '+x.size;carry(draft)}paint()});
   app.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{draft.gid=b.dataset.size;const x=G(draft.gid);if(isNew){draft.wing='My '+x.model+' '+x.size;carry(draft)}paint()});
@@ -4018,8 +4028,8 @@ function setup(){let s=S();const isNew=!s;
     draft.lv=[0,+$('lv1').value||-9,+$('lv2').value||-14,+$('lv3').value||-18];draft.tol=+$('fTol').value||10;draft.target=+$('fTgt').value||0;delete draft.carryNote;ST.lastG=draft.gid;ST.cur=draft.id;persist('sessions',draft);cursor=0;go('measure')}};
   paint()}
 function carry(s){const g=G(s.gid),prev=Object.values(ST.sessions).filter(x=>x.wing===s.wing&&x.gid===s.gid&&x.id!==s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0))[0];
-  if(prev){s.lp=JSON.parse(JSON.stringify(prev.lp));['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>{x.c=x.p}))); s.lv=lv(prev).slice();s.carryNote=`Carried over from your ${prev.date} check, with its planned loops assumed done. Change anything that differs.`}
-  else{s.lp={L:{A:g.fl.A.map(c=>({c,p:c})),B:g.fl.B.map(c=>({c,p:c}))},R:{A:g.fl.A.map(c=>({c,p:c})),B:g.fl.B.map(c=>({c,p:c}))}};s.carryNote=`Factory delivery: ${['A','B'].flatMap(l=>[0,1,2].filter(k=>g.fl[l][k]).map(k=>l+'R'+(k+1))).join(', ')||'no loops'} with one loop at the maillon.`}}
+  if(prev){s.lp=JSON.parse(JSON.stringify(prev.lp));['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>{x.c=x.p}))); s.lv=lv(prev).slice();s.carryNote=`From your ${prev.date} check, planned loops done.`}
+  else{s.lp={L:{A:g.fl.A.map(c=>({c,p:c})),B:g.fl.B.map(c=>({c,p:c}))},R:{A:g.fl.A.map(c=>({c,p:c})),B:g.fl.B.map(c=>({c,p:c}))}};s.carryNote=`Factory: ${['A','B'].flatMap(l=>[0,1,2].filter(k=>g.fl[l][k]).map(k=>l+'R'+(k+1))).join(', ')||'no loops'} with one loop.`}}
 
 /* measure */
 function seq(s){const g=G(s.gid),q=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>{for(let i=0;i<N;i++)if(meas(g,l,i))q.push([sd,l,i])}));return q}
@@ -4031,13 +4041,13 @@ function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
   app.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{mTab=b.dataset.mt;measure()});$('toRes').onclick=()=>go('results');
   const body=$('mbody');
   if(mTab==='guided'){const paint=()=>{const [sd,l,i]=q[cursor],v=s.m[sd][l][i],f=g[l][i];
-    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${l}${i+1}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Hangs on the AR3 riser: measure from AR3.</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">Measure the a point.</div>`:''}</div>
-      <div><label class="muted" for="bigIn">Reading, lines + risers (mm)</label><input id="bigIn" inputmode="decimal" autocomplete="off" value="${v??''}"><div id="live" class="mono" style="min-height:24px;margin-top:6px;text-align:right"></div></div></div>
-      ${RIG[g.rig]?`<details class="minirig" style="margin-top:8px" ${ST.miniRig===false?'':'open'}><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Where this line runs</summary>${rigSvg(g,{mini:true,hl:[l,i]})}</details>`:''}
+    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${l}${i+1}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Measure from AR3</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">a point</div>`:''}</div>
+      <div><label class="muted" for="bigIn">Reading (mm)</label><input id="bigIn" inputmode="decimal" autocomplete="off" value="${v??''}"><div id="live" class="mono" style="min-height:24px;margin-top:6px;text-align:right"></div></div></div>
+      ${RIG[g.rig]?`<details class="minirig" style="margin-top:8px" ${ST.miniRig===false?'':'open'}><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Line path</summary>${rigSvg(g,{mini:true,hl:[l,i]})}</details>`:''}
       <div class="row" style="margin-top:10px"><button id="prev">Back</button><button id="skip" class="ghost">Skip</button><button class="pri" id="next" style="margin-left:auto">Next</button></div>
       <div class="grid" aria-label="Progress">${['L','R'].map(sd2=>['A','B'].map(l2=>`<b>${sd2} ${l2}</b>`+Array.from({length:N},(_,k)=>{const qi=q.findIndex(x=>x[0]===sd2&&x[1]===l2&&x[2]===k);if(qi<0)return'<span></span>';const vv=s.m[sd2][l2][k];const a=aoa(s,sd2,k,false);
         const c=vv==null?'':suspicious(s,sd2,l2,k)?'sus':(a!=null&&Math.abs(a-tgt(s))>tol(s))?'out':'ok';return`<button class="cell ${c} ${qi===cursor?'cur':''}" data-q="${qi}" aria-label="${SIDE[sd2]} ${l2}${k+1}${vv!=null?' '+vv:''}">${k+1}</button>`}).join('')).join('')).join('')}</div>
-      <p class="muted">Green: AoA within tolerance. Red: outside. Amber: reading far from the rest, check for a typo or a mis-hooked line.</p>`;
+      <p class="muted">Green in tolerance · red out · amber check reading</p>`;
     const mr=body.querySelector('.minirig');if(mr)mr.ontoggle=()=>{ST.miniRig=mr.open;saveLocal()};
     const inp=$('bigIn');const live=()=>{const x=inp.value.trim()===''?null:parseFloat(inp.value.replace(',','.'));if(x!=null&&isNaN(x))return;s.m[sd][l][i]=x;
       const a=aoa(s,sd,i,false),r=rel(s,sd,l,i,false);$('live').innerHTML=x==null?'':suspicious(s,sd,l,i)?'<span class="warnc">Check this reading</span>':`rel ${fmt(r)} · ${a!=null?`AoA <span class="${cls(a,s)}">${fmt(a)}</span>`:`AoA once ${l==='A'?'B':'A'}${i+1} is in`}`;
@@ -4046,13 +4056,13 @@ function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
     const step=d=>{cursor=Math.max(0,Math.min(q.length-1,cursor+d));paint()};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(1)}};$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('skip').onclick=()=>{s.m[sd][l][i]=null;persist('sessions',s);step(1)};
     body.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{cursor=+b.dataset.q;paint()})};paint()}
-  else if(mTab==='table'){body.innerHTML=`<div class="scroll"><table class="ent"><thead><tr><th>Pos</th><th>L A</th><th>L B</th><th>R A</th><th>R B</th><th>AoA L</th><th>AoA R</th><th>A L−R</th></tr></thead><tbody>${Array.from({length:N},(_,i)=>`<tr style="${i===4||i===8?'border-top:2px solid var(--ink)':''}"><td>${i+1}</td>${['L','R'].map(sd=>['A','B'].map(l=>`<td>${!meas(g,l,i)?(isStab(g,l,i)?'<span class="muted" style="font-size:.8rem">stabilo</span>':''):`<input data-c="${sd}${l}${i}" inputmode="decimal" value="${s.m[sd][l][i]??''}" aria-label="${SIDE[sd]} ${l}${i+1}">`}</td>`).join('')).join('')}<td class="num" id="aL${i}"></td><td class="num" id="aR${i}"></td><td class="num" id="sy${i}"></td></tr>`).join('')}</tbody></table></div><p class="muted">Enter moves down the column.</p>`;
+  else if(mTab==='table'){body.innerHTML=`<div class="scroll"><table class="ent"><thead><tr><th>Pos</th><th>L A</th><th>L B</th><th>R A</th><th>R B</th><th>AoA L</th><th>AoA R</th><th>A L−R</th></tr></thead><tbody>${Array.from({length:N},(_,i)=>`<tr style="${i===4||i===8?'border-top:2px solid var(--ink)':''}"><td>${i+1}</td>${['L','R'].map(sd=>['A','B'].map(l=>`<td>${!meas(g,l,i)?(isStab(g,l,i)?'<span class="muted" style="font-size:.8rem">stabilo</span>':''):`<input data-c="${sd}${l}${i}" inputmode="decimal" value="${s.m[sd][l][i]??''}" aria-label="${SIDE[sd]} ${l}${i+1}">`}</td>`).join('')).join('')}<td class="num" id="aL${i}"></td><td class="num" id="aR${i}"></td><td class="num" id="sy${i}"></td></tr>`).join('')}</tbody></table></div>`;
     const calc=()=>{for(let i=0;i<N;i++){['L','R'].forEach(sd=>{const a=aoa(s,sd,i,false),e=$('a'+sd+i);e.textContent=fmt(a);e.className='num '+cls(a,s)});const la=s.m.L.A[i],ra=s.m.R.A[i];$('sy'+i).textContent=la!=null&&ra!=null?fmt(la-ra):'–'}$('cnt').textContent=filled(s)+'/'+total(s)};calc();
     body.addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;const x=e.target.value.trim()===''?null:parseFloat(e.target.value.replace(',','.'));if(x!=null&&isNaN(x))return;s.m[c[0]][c[1]][+c.slice(2)]=x;calc();persist('sessions',s)});
     body.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.c)return;const c=e.target.dataset.c,nx=body.querySelector(`[data-c="${c.slice(0,2)}${+c.slice(2)+1}"]`);if(nx){e.preventDefault();nx.focus();nx.select()}})}
   else{body.innerHTML=`<p>Export or copy the results from ParaFly24, then paste them here or open the file. Lines are matched by side and line name: L/R or left/right with A1a…A8a, A9…A13 and B1…B13 (A…b points and C lines are skipped). Without names, paste the numbers in order: left A 1–13, left B 1–13, right A 1–13, right B 1–13.</p>
     <textarea id="impTa" rows="7" class="mono" placeholder="L;A1a;7755&#10;L;B1;7709&#10;…"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="impBtn">Import</button><label class="row" style="gap:6px"><span class="muted">or file</span><input type="file" id="impFile" accept=".csv,.txt,.tsv,text/*"></label></div><p id="impMsg" class="muted"></p>
-    <p class="muted">Direct Bluetooth from the Bosch laser can’t run inside Claude’s page frame (and iPhone browsers have no Web Bluetooth), so ParaFly24 stays the recorder for now.</p>`;
+    <p class="muted"></p>`;
     const run=txt=>{const r=importText(s,txt);$('impMsg').textContent=r;$('cnt').textContent=filled(s)+'/'+total(s);persist('sessions',s)};
     $('impBtn').onclick=()=>run($('impTa').value);$('impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('impTa').value=t;run(t)})}}}
 function importText(s,txt){const g=G(s.gid);let n=0,skip=0;
@@ -4062,47 +4072,47 @@ function importText(s,txt){const g=G(s.gid);let n=0,skip=0;
   if(n)return`Imported ${n} readings${skip?`, skipped ${skip} lines`:''}.`;
   const nums=(txt.match(/\d{4}(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')));const q=seq(s);
   if(nums.length===q.length||nums.length===52){const order=nums.length===52?[['L','A'],['L','B'],['R','A'],['R','B']].flatMap(([sd,l])=>Array.from({length:N},(_,i)=>[sd,l,i])):q;order.forEach(([sd,l,i],k)=>{if(g[l][i]!=null)s.m[sd][l][i]=nums[k]});return`Imported ${nums.length} readings in order.`}
-  return`Nothing matched by line name, and found ${nums.length} numbers (need ${q.length}). Send Claude a sample export to tune the importer.`}
+  return`Nothing matched by line name, and found ${nums.length} numbers (need ${q.length}). `}
 
 /* results */
 function results(){const s=S(),g=G(s.gid);
   app.innerHTML=`<style>#page-trim .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:14px 0}#page-trim .kp div{border-top:2px solid var(--ink);padding-top:6px}#page-trim .kp b{display:block;font:700 30px/1.1 "JetBrains Mono",monospace}</style>
-  ${EXNOTE[s.id]?`<p class="exnote">${esc(EXNOTE[s.id])}</p>`:''}<div style="padding:24px 0 4px"><div class="muted">${esc(s.wing)} · ${esc(g.model+' '+g.size)} · ${esc(s.date)}${s.hours?` · ${esc(s.hours)} h`:''}</div><h2 class="th1">${esc(verdict(s,false))}</h2></div>
-  <section class="card"><h3 style="font-size:20px">AoA profile across the span</h3><p class="muted" style="margin:4px 0 8px">Per position: factory (A−B) minus measured (A−B). Relative by construction, so a uniform offset in the line set or the laser cancels out. Band = target ±${tol(s)} mm. Dashed lines split risers 1, 2 and 3.</p>
+  ${EXNOTE[s.id]?`<p class="exnote">${esc(EXNOTE[s.id])}</p>`:''}<div style="padding:24px 0 4px"><div class="muted">${esc(s.wing)} · ${esc(g.model+' '+g.size)} · ${esc(s.date)}${s.hours?` · ${esc(s.hours)} h`:''}</div><h2 class="th1">${outCount(s,false)}</h2>${vgrid(s,false)}</div>
+  <section class="card"><h3 style="font-size:20px">AoA profile across the span</h3><p class="muted" style="margin:4px 0 8px">Factory (A−B) − measured (A−B). Band ±${tol(s)} mm.</p>
   <div class="fig"><svg id="span" role="img" aria-label="AoA deviation per position"></svg></div></section>
   <section class="card"><h3 style="font-size:20px">Riser groups</h3><div class="scroll"><table><thead><tr><th>Riser</th><th>Left AoA</th><th>Right AoA</th><th>L−R</th><th>Left rel A</th><th>Right rel A</th></tr></thead><tbody>${[0,1,2].map(k=>{const a=gs(s,'L',k,false),b=gs(s,'R',k,false);return`<tr><td>${k+1} <span class="muted">· ${GRN[k]}</span></td><td class="num ${cls(a.aoa,s)}">${fmt(a.aoa)}</td><td class="num ${cls(b.aoa,s)}">${fmt(b.aoa)}</td><td class="num">${a.aoa!=null&&b.aoa!=null?fmt(a.aoa-b.aoa):'–'}</td><td class="num">${fmt(a.relA)}</td><td class="num">${fmt(b.relA)}</td></tr>`}).join('')}</tbody></table></div>
-  <p class="muted">“rel A” is the A-line deviation after removing the wing-wide median offset (${fmt(offset(s,'A'))} mm on A, ${fmt(offset(s,'B'))} mm on B): it shows the arc and span shape, not absolute length.</p></section>
-  <section class="card"><h3 style="font-size:20px">Left minus right</h3><p class="muted" style="margin:4px 0 8px">Black = A lines, mint = B lines, per position from centre (1) to tip (13).</p><div class="fig" style="height:170px"><svg id="sym" role="img" aria-label="Left minus right per position"></svg></div></section>
+  <p class="muted">rel A = A minus the wing-wide offset (${fmt(offset(s,'A'))} mm).</p></section>
+  <section class="card"><h3 style="font-size:20px">Symmetry</h3><p class="muted" style="margin:4px 0 8px"><i style="display:inline-block;width:12px;height:8px;background:#3d6db5"></i> A line &nbsp;<i style="display:inline-block;width:12px;height:8px;background:#d08a1e"></i> B line · which side’s line is longer, by how many mm</p><svg id="sym" role="img" aria-label="Symmetry: which side is longer at each position" style="width:100%;display:block"></svg></section>
   <section class="card"><h3 style="font-size:20px">Positions to look at</h3><div id="cascade"></div></section>
   <div class="row"><button class="pri" data-go="loops">Plan riser loops</button><button class="ghost" data-go="measure">Back to measuring</button><button class="ghost" id="csv">Copy CSV for the spreadsheet</button></div><p class="muted" id="csvMsg"></p>`;
   spanChart($('span'),s,'now');symChart($('sym'),s);
-  const items=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const a=aoa(s,sd,i,false),gm=gs(s,sd,grp(i),false).aoa;if(a==null||gm==null)continue;if(Math.abs(a-gm)>tol(s)/2)items.push(`${SIDE[sd]} ${i+1}: ${fmt(a-gm)} mm against its riser’s average. A riser loop won’t fix that; check the cascade or that line’s attachment.`)}});
+  const items=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const a=aoa(s,sd,i,false),gm=gs(s,sd,grp(i),false).aoa;if(a==null||gm==null)continue;if(Math.abs(a-gm)>tol(s)/2)items.push(`${SIDE[sd]} ${i+1}: ${fmt(a-gm)} mm off its riser average (not fixable by riser loops).`)}});
   ['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=s.m.L[l][i],b=s.m.R[l][i];if(a!=null&&b!=null&&Math.abs(a-b)>tol(s))items.push(`${l}${i+1}: left and right differ by ${Math.abs(a-b)} mm.`)}});
-  $('cascade').innerHTML=items.length?'<ul style="margin:0;padding-left:20px">'+items.map(t=>`<li>${esc(t)}</li>`).join('')+'</ul>':'<p class="muted">Nothing stands out beyond the riser-group pattern.</p>';
+  $('cascade').innerHTML=items.length?'<ul style="margin:0;padding-left:20px">'+items.map(t=>`<li>${esc(t)}</li>`).join('')+'</ul>':'<p class="muted">Nothing stands out.</p>';
   $('csv').onclick=async()=>{const r=['side,pos,riser,A,B,A_factory,B_factory,AoA,rel_A,rel_B'];['L','R'].forEach(sd=>{for(let i=0;i<N;i++)r.push([sd,i+1,grp(i)+1,s.m[sd].A[i]??'',s.m[sd].B[i]??'',g.A[i]??'',g.B[i]??'',aoa(s,sd,i,false)??'',rel(s,sd,'A',i,false)??'',rel(s,sd,'B',i,false)??''].join(','))});
     try{await navigator.clipboard.writeText(r.join('\n'));$('csvMsg').textContent='Copied. Paste it into your sheet.'}catch(e){$('csvMsg').textContent='Copy was blocked here.'}}}
 
 /* loops */
 function loops(){const s=S();
   app.innerHTML=segCss+`<style>#page-trim .rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}#page-trim .rc{border:1px solid var(--line);padding:12px}#page-trim .rc h4{margin:0 0 6px;font:600 16px "Work Sans",sans-serif;display:flex;justify-content:space-between}#page-trim .rc .seg button{padding:0 8px;min-height:38px;font-size:14px}#page-trim .rc .l{font-size:13px;color:var(--muted);margin:8px 0 4px}</style>
-  <div style="padding:24px 0 6px"><h2 class="th1">Plan riser loops</h2><p class="muted">Pick the loop you want on each riser. The profile below shows the result before you touch a line. Aim: AoA flat across the span, symmetric, at your target (${fmt(tgt(s))} mm).</p></div>
+  <div style="padding:24px 0 6px"><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm.</p></div>
   <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button></div><p class="muted" id="sugMsg"></p>
-  <section class="card stickyfig"><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><p class="muted">Outline = as measured, filled = after the planned loops.</p><p id="vd"></p></section>
+  <section class="card stickyfig"><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><div class="row" style="align-items:start;gap:10px"><div id="vd"></div><p class="muted" style="margin:0">Outline now<br>filled after</p></div></section>
   <details class="card" style="padding:10px 0" ${ST.loopLeg===false?"":"open"} id="lpd"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:650">Loop types at the maillon</summary>${loopLegend(s)}</details>
   <div class="rg" id="rg"></div>
   <section class="card"><h3 style="font-size:20px">Line by line, after the riser loops</h3>
-  <p class="muted" style="margin:4px 0 8px">Riser loops move a whole group (in 9–18 mm steps), so single positions that still sit off target need a loop on that line itself. Listed when a position is more than <input id="fineIn" inputmode="decimal" style="width:64px;min-height:36px;text-align:right" value="${fineOf(s)}"> mm from target; the laser repeats to about ±2–3 mm, so going lower chases noise.</p>
-  <div id="fine"></div><p class="muted">Which line to change follows the relative lengths: the one that is off in the same direction gets the loop. Line-level trimming beyond the risers is your call against Ozone’s manual.</p></section>
+  <p class="muted" style="margin:4px 0 8px">Positions still more than <input id="fineIn" inputmode="decimal" style="width:64px;min-height:36px;text-align:right" value="${fineOf(s)}"> mm off after the riser loops.</p>
+  <div id="fine"></div></section>
   <section class="card"><h3 style="font-size:20px">Work list</h3><div id="work"></div>
-  <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div><p class="muted">Starts a linked re-measure with these loops as the new current setup.</p></section>`;
+  <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div><p class="muted"></p></section>`;
   spanChart($('span'),s,'plan');
   const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc" style="border-left:6px solid ${RCOL[g]}"><h4><span>${SIDE[sd]} riser ${g+1} <span class="muted">· ${GRN[g]}</span></span><span class="mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span> → <b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></h4>
     <div class="lbs">${['A','B'].map(l=>{const x=s.lp[sd][l][g];return`<div class="lb"><div class="l">${l}R${g+1} <span style="opacity:.8">(${carries(G(s.gid),l,g)})</span> · now ${LN[x.c]}</div><div class="seg" role="radiogroup" aria-label="${SIDE[sd]} ${l}${g+1} plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}</div></div>`}).join('')}</div></div>`}).join('')).join('');
     $('rg').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const d=b.dataset.p;s.lp[d[0]][d[1]][+d[2]].p=+d[3];persist('sessions',s);paint();charts.forEach(c=>c())});
     const rows=[];let nch=0;['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c],ch=x.p!==x.c;if(ch)nch++;
       rows.push(`<tr class="${ch?'wchg':''}"><td>${SIDE[sd]} ${l}R${g+1}</td><td>${ch?`<span class="lpc">${loopIcon(x.c,38)}${LN[x.c]}</span>`:LN[x.c]}</td><td>${ch?`<span class="lpc">${loopIcon(x.p,38)}${LN[x.p]}</span>`:'no change'}</td><td class="num">${ch?`${d>0?'+':''}${d} mm<span class="chs">${d<0?'shorter':'longer'}</span>`:''}</td></tr>`)})));
-    const fl=fineList(s);$('fine').innerHTML=fl.length?'<ol style="margin:0;padding-left:22px">'+fl.map(t=>`<li style="padding:3px 0">${esc(t)}</li>`).join('')+'</ol>':`<p class="muted">Every position is within ±${fineOf(s)} mm after the riser loops.</p>`;
-    $('work').innerHTML=`<p class="muted" style="margin:0 0 6px">${nch?`${nch} change${nch>1?'s':''} to make, in colour. Black rows stay as they are.`:'No changes planned: every riser stays as it is.'}</p><div class="scroll"><table class="wtab"><thead><tr><th>Riser</th><th>Now</th><th>Plan</th><th style="text-align:right">Change</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;$('vd').textContent=anyPlan(s)?'After: '+verdict(s,true):''};
+    const fl=fineList(s);$('fine').innerHTML=fl.length?`<table class="wtab"><thead><tr><th>Pos</th><th style="text-align:right">AoA</th><th>Fix (mm)</th><th>or</th></tr></thead><tbody>${fl.map(r=>`<tr><td>${r.pos}</td><td class="num ${cls(r.a,s)}">${fmt(r.a)}</td><td class="mono"><b>${r.main}</b></td><td class="mono muted">${r.alt}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">All within ±${fineOf(s)} mm.</p>`;
+    $('work').innerHTML=`<p class="muted" style="margin:0 0 6px">${nch?`${nch} change${nch>1?'s':''}`:'No changes'}</p><div class="scroll"><table class="wtab"><thead><tr><th>Riser</th><th>Now</th><th>Plan</th><th style="text-align:right">Change</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;$('vd').innerHTML=vgrid(s,true)};
   paint();
   $('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
   $('rst').onclick=()=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);$('sugMsg').textContent='';paint();charts.forEach(c=>c())};
@@ -4111,7 +4121,7 @@ function loops(){const s=S();
     if(!pos.length)return;
     for(let pa=0;pa<4;pa++)for(let pb=0;pb<4;pb++){const dA=v[pa]-v[ca],dB=v[pb]-v[cb],sh=r=>r[1]!==g?0:r[0]==='A'?dA:dB,err=pos.reduce((t,p)=>t+Math.abs(p.a-sh(p.ra)+sh(p.rb)-T),0)/pos.length,ra=(st.relA??0)+dA,sc=err+.15*Math.abs(ra)+(pa!==ca?1.5:0)+(pb!==cb?1.5:0);if(!best||sc<best.sc)best={sc,pa,pb}}
     s.lp[sd].A[g].p=best.pa;s.lp[sd].B[g].p=best.pb;if(best.pa!==ca||best.pb!==cb)ch++}));persist('sessions',s);
-    $('sugMsg').textContent=ch?`Suggested ${ch} riser change${ch>1?'s':''}: the loops that bring every position in each riser closest to target, keeping the A-line arc close to its shape. What riser loops can’t reach is listed under “Line by line”.`:'No riser loop brings the positions closer to target. See “Line by line” for single lines.';paint();charts.forEach(c=>c())};
+    $('sugMsg').textContent=ch?`${ch} riser change${ch>1?'s':''} suggested.`:'No riser change helps.';paint();charts.forEach(c=>c())};
   $('done').onclick=()=>{const n={id:uid('s-'),gid:s.gid,wing:s.wing,date:today(),hours:s.hours,note:'Re-measure after loop changes',tol:s.tol,target:s.target,lv:lv(s).slice(),parent:s.id,created:Date.now(),
     m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:JSON.parse(JSON.stringify(s.lp))};['L','R'].forEach(sd=>['A','B'].forEach(l=>n.lp[sd][l].forEach(x=>x.c=x.p)));ST.cur=n.id;persist('sessions',n);cursor=0;go('measure')}}
 
@@ -4125,8 +4135,8 @@ function parseOzone(wb,fname){const out=[];let model=(fname||'').replace(/\.(xls
     if(h<0)return;const A=[],B=[];for(let i=1;i<=N;i++){const r=rows[h+i]||[];const a=+r[cA],b=+r[cB];A.push(a>1000?a:null);B.push(b>1000?b:null)}if(A.filter(Boolean).length>=8)out.push({size:sn.trim(),A,B,fl})});
   return{model,sizes:out}}
 function glidersView(){const list=gliders();
-  app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">Glider library</h2><p class="muted">Factory references for two-liners with 13 positions and three riser groups (1–4, 5–8, 9–13). “B” is the B-riser line, which Ozone’s chart lists as column C.</p></div>
-  <section class="card"><h3 style="font-size:20px;margin-bottom:8px">Add from a manufacturer line chart</h3><p class="muted">Open an Ozone “Line details” .xlsx. Every size sheet with a “Lines + risers” table is read, and riser lines marked “one loop around the maillon” become the factory loops.</p>
+  app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">Glider library</h2><p class="muted">“B” = B-riser line (Ozone column C).</p></div>
+  <section class="card"><h3 style="font-size:20px;margin-bottom:8px">Add from a manufacturer line chart</h3><p class="muted">Ozone “Line details” .xlsx: all sizes and factory loops.</p>
   <div class="row"><input type="file" id="xf" accept=".xlsx,.xls"><input id="xm" placeholder="Model name (optional)" style="flex:1 1 180px"><input id="xb" value="Ozone" aria-label="Brand" style="width:120px"></div><p id="xmsg" class="muted"></p></section>
   ${[...new Set(list.map(g=>g.brand+' '+g.model))].map(m=>`<section class="card"><h3 style="font-size:22px">${esc(m)}</h3>${list.filter(g=>g.brand+' '+g.model===m).map(g=>`<details style="border-bottom:1px solid var(--line)"><summary style="min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer"><b>${esc(g.size)}</b><span class="muted">${esc(g.src)}</span></summary>
     <div class="scroll"><table><thead><tr><th>Pos</th><th>A</th><th>B</th><th>A−B</th></tr></thead><tbody>${g.A.map((a,i)=>`<tr><td>${i+1}</td><td class="num">${a??'–'}</td><td class="num">${g.B[i]??'–'}</td><td class="num">${a!=null&&g.B[i]!=null?a-g.B[i]:'–'}</td></tr>`).join('')}</tbody></table></div>
