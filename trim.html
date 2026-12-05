@@ -25,8 +25,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 @media (max-width: 600px) { main { padding: 2px 10px 50px; } #tbar .in { padding: 4px 10px; } }
 
 /* ---------- Glider trim tab (relative trim check for two-liners) ---------- */
-#page-trim { --t-slow: #d23a2f; --t-fast: #1f6fd1; --t-mint: #2e8b74; --t-warn: #b26a00; --t-band: color-mix(in srgb, #2e8b74 13%, var(--card, var(--surface))); --t-mintbg: color-mix(in srgb, #2e8b74 16%, var(--card, var(--surface))); }
-:root[data-theme="dark"] #page-trim { --t-slow: #ff6b5e; --t-fast: #5aa6ff; --t-mint: #5fc9ad; --t-warn: #ffb547; }
+#page-trim, .repw { --t-slow: #d23a2f; --t-fast: #1f6fd1; --t-mint: #2e8b74; --t-warn: #b26a00; --t-band: color-mix(in srgb, #2e8b74 13%, var(--card, var(--surface))); --t-mintbg: color-mix(in srgb, #2e8b74 16%, var(--card, var(--surface))); }
+:root[data-theme="dark"] #page-trim, .repw { --t-slow: #ff6b5e; --t-fast: #5aa6ff; --t-mint: #5fc9ad; --t-warn: #ffb547; }
 #page-trim > .panel > header .tlogo { width: 34px; height: 34px; flex: none; }
 #trimApp { font: 16px/1.6 var(--font-body); color: var(--ink); min-width: 0; max-width: 100%; }
 #trimApp *, #page-trim .panel { min-width: 0; }
@@ -39,6 +39,24 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp .card { border-top: 1px solid var(--ink); padding: 16px 0 20px; margin: 0; background: none; box-shadow: none; border-radius: 0; width: auto; display: block; }
 #trimApp .scroll { overflow-x: auto; }
 #trimApp button.quiet, .rigov button.quiet { min-height: 30px; padding: 0 9px; font-size: .8rem; color: var(--muted); border: 1px solid var(--line); background: transparent; box-shadow: none; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; }
+.repw { position: fixed; inset: 0; z-index: 3500; background: #e9ebea; overflow: auto; padding: 10px; font-family: var(--font-body); color: var(--ink); }
+.repbar button { font: 600 14px var(--font-body); min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #c9cdcb; background: #fff; color: #111; cursor: pointer; } .repbar button.pri { background: #111; color: #fff; border-color: #111; } .repbar b { font-size: 16px; }
+.repbar { max-width: 7.6in; margin: 0 auto 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .repbar .muted { margin-right: auto; font-size: .85rem; }
+.rep { width: 7.5in; min-height: 10in; margin: 0 auto; background: #fff; padding: .4in .45in; box-sizing: border-box; box-shadow: 0 2px 18px rgba(0,0,0,.15); --font-data: "JetBrains Mono", monospace; display: flex; flex-direction: column; }
+.rep .muted { color: #6b7370; font-weight: 400; } .rep .mono { font-family: "JetBrains Mono", monospace; }
+.rep header { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 10px; } .rep .rlogo { width: 46px; height: 46px; }
+.rep .rtitle { font-size: 22px; font-weight: 800; letter-spacing: -.01em; } .rep .rsub { font-size: 13px; color: #444; } .rep .rmeta { margin-left: auto; text-align: right; font-size: 11px; line-height: 1.45; }
+.rep .rverd { margin: 14px 0 10px; border-left: 6px solid var(--vc); background: color-mix(in srgb, var(--vc) 9%, #fff); padding: 10px 14px; border-radius: 6px; }
+.rep .rvt { font-size: 20px; font-weight: 800; color: var(--vc); } .rep .rvs { font-size: 12px; color: #333; margin-top: 2px; }
+.rep .rtiles { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 8px; } .rep .rt { border: 1px solid #ddd; border-radius: 8px; padding: 7px 9px; }
+.rep .rk { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: #6b7370; } .rep .rv { font-size: 19px; font-weight: 700; margin-top: 1px; } .rep .rs { font-size: 10px; color: #6b7370; }
+.rep h3 { font-size: 12.5px; margin: 12px 0 4px; font-weight: 700; } .rep .rchart { width: 100%; height: 270px; display: block; }
+.rep .rcols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .rep .rsym { width: 100%; display: block; }
+.rep .rtab { width: 100%; border-collapse: collapse; font-size: 11.5px; } .rep .rtab th { font-size: 10px; color: #6b7370; font-weight: 600; text-align: center; border-bottom: 1px solid #ccc; padding: 3px; } .rep .rtab td { padding: 4px 3px; border-bottom: 1px solid #eee; text-align: center; } .rep .rtab td:first-child, .rep .rtab th:first-child { text-align: left; }
+.rep .rtab i { display: inline-block; width: 4px; height: 12px; vertical-align: -1px; margin-right: 5px; } .rep .rtab .slow { color: var(--t-slow); font-weight: 700; } .rep .rtab .fast { color: var(--t-fast); font-weight: 700; }
+.rep .rnone { font-size: 13px; font-weight: 700; color: #2e8b74; margin: 4px 0; } .rep .rfine { font-size: 10px; color: #6b7370; margin: 6px 0 0; } .rep .rnote { font-size: 11.5px; margin: 10px 0 0; }
+.rep footer { margin-top: auto; padding-top: 10px; border-top: 1px solid #ddd; font-size: 9px; color: #6b7370; }
+@media print { @page { size: letter; margin: 0; } body.trep > *:not(.repw) { display: none !important; } body.trep .repw { position: static; padding: 0; background: #fff; overflow: visible; } body.trep .repbar { display: none; } body.trep .rep { box-shadow: none; margin: 0 auto; height: 11in; padding: .5in .55in; width: 8.5in; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .rigov { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 12px; }
 .rigov .rigbox { background: var(--card, var(--surface)); color: var(--ink); max-width: 760px; width: 100%; max-height: 92vh; overflow: auto; padding: 12px; border-radius: 10px; font-family: var(--font-body); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
 .rigov .scroll { overflow-x: auto; border: 1px solid var(--line); }
@@ -419,7 +437,7 @@ function spanChart(svg,s,mode){const draw=()=>{const Wd=svg.clientWidth,H=svg.cl
   svg.innerHTML=h};charts.push(draw);ro.observe(svg);draw()}
 function symChart(svg,s,after,compact){const CA='#3d6db5',CB='#d08a1e';const draw=()=>{const Wd=svg.clientWidth;if(!Wd)return;const t=tol(s),rh=compact?11.5:24,top=compact?28:34,H=top+N*rh+8;svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.style.height=H+'px';
   const lab=40,cx=lab+(Wd-lab)/2,half=(Wd-lab)/2-22;let mx=Math.max(20,t*2);const d=[];
-  const LRd=(l,i,af)=>s.m.L[l][i]!=null&&s.m.R[l][i]!=null?(s.m.L[l][i]+(af?lineDelta(s,'L',l,i):0))-(s.m.R[l][i]+(af?lineDelta(s,'R',l,i):0)):null,both=after&&compact&&anyPlan(s);
+  const LRd=(l,i,af)=>s.m.L[l][i]!=null&&s.m.R[l][i]!=null?(s.m.L[l][i]+(af?lineDelta(s,'L',l,i):0))-(s.m.R[l][i]+(af?lineDelta(s,'R',l,i):0)):null,both=after&&anyPlan(s);
   for(let i=0;i<N;i++){const a=LRd('A',i,after),b=LRd('B',i,after),a0=both?LRd('A',i,false):null,b0=both?LRd('B',i,false):null;d.push([a,b,a0,b0]);[a,b,a0,b0].forEach(v=>{if(v!=null)mx=Math.max(mx,Math.abs(v)+2)})}
   const X=v=>cx-v*half/mx; // left longer (positive) draws to the left
   let h=`<rect x="${X(t)}" y="${top-4}" width="${X(-t)-X(t)}" height="${N*rh+4}" fill="var(--t-band)"/>
@@ -439,8 +457,37 @@ function route(){charts.length=0;ro.disconnect();useG(S()&&G(S().gid));if(['meas
   root.innerHTML=`<nav class="tsteps" aria-label="Trim steps">${STEPS.map(([v,l])=>`<button type="button" data-go="${v}" ${v===view?'aria-current="page"':''} ${!S()&&['measure','results','loops'].includes(v)?'disabled':''}>${l}</button>`).join('')}<span class="tsync" id="tsync" role="button" tabindex="0" style="cursor:pointer">${syncLabel('ok')}</span></nav><div id="app"></div>`;
   try{const nv=document.getElementById('tbar');if(nv)root.style.setProperty('--tnav',(nv.offsetHeight)+'px')}catch(e){}
   $('tsync').onclick=openSync;
-  app=$('app');({home,new:setup,measure,results,loops,gliders:glidersView})[view]()}
+  app=$('app');({home,new:setup,measure,results,loops,gliders:glidersView})[view]();app.querySelectorAll('[data-report]').forEach(b=>b.onclick=openReport)}
 const go=v=>{view=v;route();window.scrollTo(0,0)};
+function openReport(){const s=S();if(!s)return;const g=G(s.gid);useG(g);const T=tgt(s),t=tol(s),plan=anyPlan(s),f=filled(s),tot=total(s);
+  const pos=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const v=aoa(s,sd,i,false);if(v!=null)pos.push([sd,i,v])}});
+  const worst=pos.reduce((m,x)=>Math.abs(x[2]-T)>Math.abs(m[2]-T)?x:m,['L',0,T]),outP=pos.filter(x=>Math.abs(x[2]-T)>t).length;
+  const grpA=after=>['L','R'].flatMap(sd=>[0,1,2].map(k=>gs(s,sd,k,after).aoa)).filter(v=>v!=null),outG=grpA(false).filter(v=>Math.abs(v-T)>t).length;
+  let symMax=0;['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=s.m.L[l][i],b=s.m.R[l][i];if(a!=null&&b!=null)symMax=Math.max(symMax,Math.abs(a-b))}});
+  const dev=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>s.m[sd][l].forEach((v,i)=>{const fv=g[l][i];if(v!=null&&fv!=null)dev.push(v-fv)})));const shr=dev.length?Math.round(dev.reduce((a,b)=>a+b,0)/dev.length):null;
+  let symMax2=0;['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=s.m.L[l][i],b=s.m.R[l][i];if(a!=null&&b!=null)symMax2=Math.max(symMax2,Math.abs(a+lineDelta(s,'L',l,i)-b-lineDelta(s,'R',l,i)))}});
+  let sa=[],sb=[];['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=s.m.L[l][i],b=s.m.R[l][i];if(a!=null&&b!=null){sa.push(Math.abs(a-b));sb.push(Math.abs(a+lineDelta(s,'L',l,i)-b-lineDelta(s,'R',l,i)))}}});const mean=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'–',symMean=mean(sa),symMean2=mean(sb);
+  const inTrim=f&&!outP;const ch=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach((x,k)=>{if(x.p!==x.c)ch.push([sd,l,k,x.c,x.p])})));
+  const verdict=!f?'Not measured yet':ch.length?`${ch.length} loop change${ch.length>1?'s':''} planned`:inTrim?'In trim — no changes':'No changes planned';
+  const vcol=!f?'var(--muted)':ch.length?'var(--t-fast)':inTrim?'#2e8b74':'var(--t-slow)';
+  const tile=(k,v,sub)=>`<div class="rt"><div class="rk">${k}</div><div class="rv mono">${v}</div>${sub?`<div class="rs">${sub}</div>`:''}</div>`;
+  const gRow=(k)=>{const a=gs(s,'L',k,false).aoa,b=gs(s,'R',k,false).aoa,a2=gs(s,'L',k,true).aoa,b2=gs(s,'R',k,true).aoa,c=v=>v==null?'':Math.abs(v-T)>t?(v>T?'fast':'slow'):'';
+    return`<tr><td><i style="background:${RCOL[k]}"></i>${k+1} <span class="muted">${GRN()[k]}</span></td><td class="mono ${c(a)}">${fmt(a)}</td><td class="mono ${c(b)}">${fmt(b)}</td>${plan?`<td class="mono ${c(a2)}">${fmt(a2)}</td><td class="mono ${c(b2)}">${fmt(b2)}</td>`:''}</tr>`};
+  const ov=document.createElement('div');ov.className='repw';ov.innerHTML=`<div class="repbar"><b>Report</b><span class="muted">Print → Save as PDF · one page</span><button type="button" class="pri" data-print>Print / Save PDF</button><button type="button" data-x>Close</button></div>
+  <div class="rep" id="rep"><header><svg viewBox="0 0 512 512" class="rlogo"><use href="#trimLogo"/></svg><div><div class="rtitle">Glider trim report</div><div class="rsub">${esc(g.brand+' '+g.model+' '+g.size)} · ${esc(s.wing||'')}</div></div><div class="rmeta mono">${esc(fdate(s.date))}${s.hours?`<br>${esc(s.hours)} h`:''}<br>tol ±${t} mm</div></header>
+    <div class="rverd" style="--vc:${vcol}"><div class="rvt">${verdict}</div><div class="rvs">${f?`${outP?outP+' of '+pos.length+' positions outside ±'+t+' mm':'All '+pos.length+' positions within ±'+t+' mm'} · ${outG?outG+' riser group'+(outG>1?'s':'')+' out':'all riser groups in tolerance'}${plan?` · with the plan, mean left–right ${symMean} → ${symMean2} mm`:''}`:''}</div></div>
+    <div class="rtiles">${tile('Lines measured',`${f}/${tot}`)}${tile('Largest AoA offset',fmt(worst[2]),f?`${SIDE[worst[0]]} ${worst[1]+1}`:'')}${tile('Max left–right',symMax+' mm','limit ±30')}${tile('Lines vs factory',shr==null?'–':fmt(shr)+' mm','mean, all lines')}</div>
+    <h3>Angle of attack across the span${plan?' <span class="muted">· outline now, solid with planned loops</span>':''}</h3><svg class="rchart" id="repSpan"></svg>
+    <div class="rcols"><div><h3>Riser groups <span class="muted">mean AoA, mm</span></h3><table class="rtab"><thead><tr><th></th><th>L</th><th>R</th>${plan?'<th>L plan</th><th>R plan</th>':''}</tr></thead><tbody>${[0,1,2].map(gRow).join('')}</tbody></table>
+      <h3 style="margin-top:12px">Loops</h3>${ch.length?`<table class="rtab"><thead><tr><th>Riser</th><th>Now</th><th></th><th>Plan</th></tr></thead><tbody>${ch.map(([sd,l,k,c,p])=>`<tr><td><i style="background:${RCOL[k]}"></i>${SIDE[sd]} ${l}R${k+1}</td><td>${LN[c]}</td><td>→</td><td><b>${LN[p]}</b></td></tr>`).join('')}</tbody></table>`:`<p class="rnone">${inTrim?'No loop changes — wing left as is.':'No loop changes planned.'}</p>`}
+      <p class="rfine">Loop values: single ${lv(s)[1]}, girth ${lv(s)[2]}, double ${lv(s)[3]} mm.</p></div>
+      <div><h3>Symmetry <span class="muted">left − right, mm · <i style="display:inline-block;width:9px;height:9px;background:#3d6db5"></i> A <i style="display:inline-block;width:9px;height:9px;background:#d08a1e"></i> B${plan?' · faint = now':''}</span></h3><svg class="rsym" id="repSym"></svg></div></div>
+    ${s.note?`<p class="rnote"><b>Note</b> ${esc(s.note)}</p>`:''}
+    <footer>AoA = (factory A − B) − (measured A − B), lines + risers at 5 daN; + = faster. Factory: ${esc(g.src||'Ozone line chart')}. PG Logbook · Glider trim · ${new Date().toLocaleDateString()}</footer></div>`;
+  document.body.appendChild(ov);document.body.classList.add('trep');
+  spanChart(ov.querySelector('#repSpan'),s,'plan');symChart(ov.querySelector('#repSym'),s,plan,false);
+  const fit=()=>{const r=ov.querySelector('.rep');r.style.zoom='';const z=(ov.clientWidth-20)/r.offsetWidth;r.style.zoom=z<1?z:''};fit();window.addEventListener('resize',fit);window.addEventListener('beforeprint',()=>{ov.querySelector('.rep').style.zoom=''});window.addEventListener('afterprint',fit);
+  const close=()=>{window.removeEventListener('resize',fit);ov.remove();document.body.classList.remove('trep');route()};ov.querySelector('[data-x]').onclick=close;ov.querySelector('[data-print]').onclick=()=>window.print()}
 function openSync(){const ov=document.createElement('div');ov.className='rigov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Sync');const on=trimCanSync();
   ov.innerHTML=`<div class="rigbox" style="max-width:520px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Live sync via GitHub</b><button type="button" class="quiet" data-x aria-label="Close">✕</button></div>
     <p style="margin:4px 0 10px">${on?'This device is connected. Checks save to GitHub a few seconds after each edit and refresh every 30 s.':'Paste a GitHub token on each device (phone and laptop) once.'}</p>
@@ -590,7 +637,7 @@ function importText(s,txt){const g=G(s.gid);let n=0,skip=0;
 /* results */
 function results(){const s=S(),g=G(s.gid);
   app.innerHTML=`<style>#page-trim .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:14px 0}#page-trim .kp div{border-top:2px solid var(--ink);padding-top:6px}#page-trim .kp b{display:block;font:700 30px/1.1 "JetBrains Mono",monospace}</style>
-  ${EXNOTE[s.id]?`<p class="exnote">${esc(EXNOTE[s.id])}</p>`:''}<div style="padding:24px 0 4px"><div class="muted">${esc(s.wing)} · ${esc(g.model+' '+g.size)} · ${esc(s.date)}${s.hours?` · ${esc(s.hours)} h`:''}</div><h2 class="th1">${outCount(s,false)}</h2></div>
+  ${EXNOTE[s.id]?`<p class="exnote">${esc(EXNOTE[s.id])}</p>`:''}<div style="padding:24px 0 4px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><div><div class="muted">${esc(s.wing)} · ${esc(g.model+' '+g.size)} · ${esc(s.date)}${s.hours?` · ${esc(s.hours)} h`:''}</div><h2 class="th1">${outCount(s,false)}</h2></div><button type="button" class="quiet" data-report style="flex:none;margin-top:4px">Report PDF</button></div>
   <section class="card"><h3 style="font-size:20px">AoA profile across the span</h3><p class="muted" style="margin:4px 0 8px">Factory (A−B) − measured (A−B). Band ±${tol(s)} mm.</p>
   <div class="fig"><svg id="span" role="img" aria-label="AoA deviation per position"></svg></div></section>
   <section class="card"><h3 style="font-size:20px">Riser groups</h3><div class="scroll">${rgTable(s,false)}</div>
@@ -615,7 +662,7 @@ function loops(){const s=S();
 #page-trim .rrow{display:grid;grid-template-columns:68px minmax(0,1fr) 30px;align-items:end;gap:8px}
 #page-trim .rl{line-height:1.15;padding-bottom:6px}#page-trim .rl b{font-size:.85rem}#page-trim .rl small{display:block;color:var(--muted);font-size:.64rem;white-space:nowrap}
 #page-trim .rd{color:var(--t-fast);font-weight:700;font-size:.82rem;text-align:right;padding-bottom:9px}</style>
-  <div class="lhd"><div><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm</p></div><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div>
+  <div class="lhd"><div><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm</p></div><button type="button" class="quiet" data-report>Report PDF</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div>
   <div class="seg" role="group" aria-label="Loop plan"><button type="button" data-plan="cur">Current</button><button type="button" data-plan="0">B out first</button><button type="button" data-plan="1">Best fit</button><button type="button" data-plan="2">With symmetry</button></div>
   <section class="card stickyfig ${ST.lview==='sym'?'withsym':''}" id="stk"><button type="button" class="symsw" id="symsw" aria-pressed="${ST.lview==='sym'}"><i></i>Symmetry</button>
     <div class="fig" id="figA"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div>
