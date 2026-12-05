@@ -399,6 +399,10 @@ nav.pages button[aria-current="page"] { border-bottom-color: var(--accent) !impo
 #trimApp .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #trimApp .card { border-top: 1px solid var(--ink); padding: 16px 0 20px; margin: 0; background: none; box-shadow: none; border-radius: 0; width: auto; display: block; }
 #trimApp .scroll { overflow-x: auto; }
+#trimApp button.quiet, .rigov button.quiet { min-height: 30px; padding: 0 9px; font-size: .8rem; color: var(--muted); border: 1px solid var(--line); background: transparent; box-shadow: none; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; }
+.rigov { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.rigov .rigbox { background: var(--card, var(--surface)); color: var(--ink); max-width: 760px; width: 100%; max-height: 92vh; overflow: auto; padding: 12px; border-radius: 10px; font-family: var(--font-body); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.rigov .scroll { overflow-x: auto; border: 1px solid var(--line); }
 #trimApp .tg { position: relative; display: flex; gap: 4px; padding: 14px 0 13px; }
 #trimApp .tg button, #trimApp .tg button:hover { position: relative; flex: 1 1 0; min-width: 0; min-height: 32px; padding: 0 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); box-shadow: none; font-size: .82rem; }
 #trimApp .tg button.now { border: 2px dashed var(--ink); }
@@ -3989,12 +3993,20 @@ function symChart(svg,s){const CA='#3d6db5',CB='#d08a1e';const draw=()=>{const W
 
 /* ---------- views ---------- */
 let app=null,view='home',mTab='guided',cursor=0;
-const STEPS=[['home','Checks'],['new','Setup'],['measure','Measure'],['results','Profile'],['loops','Loops'],['rig','Rigging'],['gliders','Gliders']];
+const STEPS=[['home','Checks'],['new','Setup'],['measure','Measure'],['results','Profile'],['loops','Loops'],['gliders','Gliders']];
 function route(){charts.length=0;ro.disconnect();if(['measure','results','loops'].includes(view)&&!S())view='home';
   root.innerHTML=`<nav class="tsteps" aria-label="Trim steps">${STEPS.map(([v,l])=>`<button type="button" data-go="${v}" ${v===view?'aria-current="page"':''} ${!S()&&['measure','results','loops'].includes(v)?'disabled':''}>${l}</button>`).join('')}<span class="tsync" id="tsync">${trimCanSync()?'Synced with Dropbox':'Saved on this device'}</span></nav><div id="app"></div>`;
   try{const nv=document.querySelector('nav.pages');if(nv)root.style.setProperty('--tnav',(nv.offsetHeight)+'px')}catch(e){}
-  app=$('app');({home,new:setup,measure,results,loops,rig:rigView,gliders:glidersView})[view]()}
+  app=$('app');({home,new:setup,measure,results,loops,gliders:glidersView})[view]()}
 const go=v=>{view=v;route();window.scrollTo(0,0)};
+function openRig(){const s=S(),g=(s&&G(s.gid))||G(ST.lastG)||G('g-lyght-l');if(!g||!RIG[g.rig])return;const ov=document.createElement('div');ov.className='rigov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Rigging diagram');
+  ov.innerHTML=`<div class="rigbox"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>${esc(g.model)} rigging</b><button type="button" class="quiet" data-rigclose aria-label="Close">✕</button></div>
+    <div class="scroll">${rigSvg(g,{})}</div>
+    <div style="display:grid;gap:2px;margin-top:8px;font-size:.82rem">${[0,1,2].map(k=>`<span><i style="display:inline-block;width:14px;height:4px;background:${RCOL[k]};vertical-align:middle;margin-right:6px"></i>AR${k+1}: ${carries(g,'A',k)} · BR${k+1}: ${carries(g,'B',k)}</span>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:.8rem">Half wing, tip left · A risers top, B riser bottom · B12–13 (stabilo) on AR3.</p></div>`;
+  const close=()=>{ov.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')close()};
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-rigclose]'))close()});document.addEventListener('keydown',kd);document.body.appendChild(ov);ov.querySelector('[data-rigclose]').focus()}
+root.addEventListener('click',e=>{if(e.target.closest('[data-rigopen]'))openRig()});
 root.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&root.contains(b)){e.preventDefault();go(b.dataset.go)}});
 /* home */
 const EX='s-photon-2025-01-pre';
@@ -4024,7 +4036,7 @@ function setup(){let s=S();const isNew=!s;
   <section class="card"><h3 style="font-size:20px;margin-bottom:10px">Glider</h3>${chips('model',g.brand+' '+g.model,models.map(m=>[m,m]))}<div style="height:8px"></div>${chips('size',g.id,sizes.map(x=>[x.id,x.size]))}
   <p class="muted" style="margin:8px 0 0">Factory reference: ${esc(g.src)}. <button type="button" class="linkb" data-go="gliders">Add another glider</button></p></section>
   <section class="card"><div class="form"><label>Wing name<input id="fWing" value="${esc(draft.wing)}"></label><label>Date<input id="fDate" type="date" value="${esc(draft.date)}"></label><label>Airtime (h)<input id="fHours" inputmode="decimal" value="${esc(draft.hours??'')}"></label><label>Notes<input id="fNote" value="${esc(draft.note||'')}" placeholder="line set, conditions, who helped"></label></div></section>
-  <section class="card"><h3 style="font-size:20px">Loops on the risers now</h3><p class="muted" id="carryNote">${esc(draft.carryNote||'')}</p>${loopGrid(draft,'c')}<details style="margin-top:10px"><summary class="muted" style="cursor:pointer;min-height:40px;display:flex;align-items:center">What the loop types look like</summary>${loopLegend(draft)}</details>
+  <section class="card"><h3 style="font-size:20px">Loops on the risers now</h3><p class="muted" id="carryNote">${esc(draft.carryNote||'')}</p>${loopGrid(draft,'c')}<details style="margin-top:10px"><summary class="muted" style="cursor:pointer;min-height:40px;display:flex;align-items:center">What the loop types look like</summary>${loopLegend(draft)}</details><div style="margin-top:6px"><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div>
   <details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Loop sizes, tolerance and target</summary><div class="form" style="margin-top:8px">
   <label>Single loop (mm)<input id="lv1" inputmode="decimal" value="${lv(draft)[1]}"></label><label>Girth hitch (mm)<input id="lv2" inputmode="decimal" value="${lv(draft)[2]}"></label><label>Double loop (mm)<input id="lv3" inputmode="decimal" value="${lv(draft)[3]}"></label>
   <label>Tolerance ± (mm)<input id="fTol" inputmode="decimal" value="${tol(draft)}"></label><label>Target AoA (mm, + = faster)<input id="fTgt" inputmode="decimal" value="${tgt(draft)}"></label></div>
@@ -4095,7 +4107,7 @@ function results(){const s=S(),g=G(s.gid);
   <p class="muted">rel A = A minus the wing-wide offset (${fmt(offset(s,'A'))} mm).</p></section>
   <section class="card"><h3 style="font-size:20px">Symmetry</h3><p class="muted" style="margin:4px 0 8px"><i style="display:inline-block;width:12px;height:8px;background:#3d6db5"></i> A line &nbsp;<i style="display:inline-block;width:12px;height:8px;background:#d08a1e"></i> B line · which side’s line is longer, by how many mm</p><svg id="sym" role="img" aria-label="Symmetry: which side is longer at each position" style="width:100%;display:block"></svg></section>
   <section class="card"><h3 style="font-size:20px">Positions to look at</h3><div id="cascade"></div></section>
-  <div class="row"><button class="pri" data-go="loops">Plan riser loops</button><button class="ghost" data-go="measure">Back to measuring</button><button class="ghost" id="csv">Copy CSV for the spreadsheet</button></div><p class="muted" id="csvMsg"></p>`;
+  <div class="row"><button class="pri" data-go="loops">Plan riser loops</button><button class="ghost" data-go="measure">Back to measuring</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button><button class="ghost" id="csv">Copy CSV for the spreadsheet</button></div><p class="muted" id="csvMsg"></p>`;
   spanChart($('span'),s,'now');symChart($('sym'),s);
   const items=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const a=aoa(s,sd,i,false),gm=gs(s,sd,grp(i),false).aoa;if(a==null||gm==null)continue;if(Math.abs(a-gm)>tol(s)/2)items.push(`${SIDE[sd]} ${i+1}: ${fmt(a-gm)} mm off its riser average (not fixable by riser loops).`)}});
   ['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=s.m.L[l][i],b=s.m.R[l][i];if(a!=null&&b!=null&&Math.abs(a-b)>tol(s))items.push(`${l}${i+1}: left and right differ by ${Math.abs(a-b)} mm.`)}});
@@ -4107,7 +4119,7 @@ function results(){const s=S(),g=G(s.gid);
 function loops(){const s=S();
   app.innerHTML=segCss+`<style>#page-trim .rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}#page-trim .rc{border:1px solid var(--line);padding:12px}#page-trim .rc h4{margin:0 0 6px;font:600 16px "Work Sans",sans-serif;display:flex;justify-content:space-between}#page-trim .rc .seg button{padding:0 8px;min-height:38px;font-size:14px}#page-trim .rc .l{font-size:13px;color:var(--muted);margin:8px 0 4px}</style>
   <div style="padding:24px 0 6px"><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm.</p></div>
-  <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button></div><p class="muted" id="sugMsg"></p>
+  <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div><p class="muted" id="sugMsg"></p>
   <section class="card stickyfig"><div class="fig"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div><div class="row" style="align-items:start;gap:10px"><div id="vd"></div><p class="muted" style="margin:0">Outline now<br>filled after</p></div></section>
   <details class="card" style="padding:10px 0" ${ST.loopLeg===false?"":"open"} id="lpd"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:650">Loop types at the maillon</summary>${loopLegend(s)}</details>
   <div class="rg" id="rg"></div>
