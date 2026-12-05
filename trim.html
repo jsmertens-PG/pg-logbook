@@ -232,24 +232,33 @@ const lv=s=>s.lv||LV;
 const dl=(s,sd,l,g)=>{const x=s.lp[sd][l][g],v=lv(s);return v[x.p]-v[x.c]};
 /* schematic of each loop type on a riser maillon (line from above, maillon below) */
 function loopIcon(k,px=64){
-  const C='#e2762b',D='#6b3410',M='#8f99a3',MH='#e7ecf0',MD='#5c656d';
-  const cord=(d,w=6)=>`<path d="${d}" fill="none" stroke="${D}" stroke-width="${w+2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const back=(d,w=6)=>`<path d="${d}" fill="none" stroke="${D}" stroke-width="${w+2.4}" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="#b25e22" stroke-width="${w}" stroke-linecap="round" opacity=".55"/>`;
-  const bar=62;// y of the maillon's top bar
-  const mail=`<rect x="28" y="${bar-5}" width="64" height="70" rx="24" fill="none" stroke="${MD}" stroke-width="12"/><rect x="28" y="${bar-5}" width="64" height="70" rx="24" fill="none" stroke="${M}" stroke-width="9"/><path d="M42 ${bar-3.5} H78" stroke="${MH}" stroke-width="2.5" stroke-linecap="round"/>
-    <rect x="84" y="${bar+18}" width="16" height="26" rx="4" fill="${MD}"/><rect x="86" y="${bar+20}" width="12" height="22" rx="3" fill="${M}"/>
-    <path d="M44 ${bar+65} Q60 ${bar+80} 76 ${bar+65}" fill="none" stroke="#2f2f2f" stroke-width="12"/><rect x="45" y="${bar+70}" width="30" height="34" fill="#2f2f2f"/><path d="M49 ${bar+78}v22M71 ${bar+78}v22" stroke="#777" stroke-width="1.5" stroke-dasharray="3 3"/>`;
-  let backs='',fronts='';
-  if(k===2){ // girth (lark's head): eye legs go round behind the bar, bight crosses in front
-    backs+=back(`M44 ${bar-2} C40 ${bar+10} 48 ${bar+14} 52 ${bar+8}`)+back(`M76 ${bar-2} C80 ${bar+10} 72 ${bar+14} 68 ${bar+8}`);
-    fronts+=cord(`M60 0 V16`)+`<rect x="55" y="14" width="10" height="10" rx="2" fill="${D}"/>`+cord(`M57 22 C50 28 44 32 44 ${bar-2}`)+cord(`M63 22 C70 28 76 32 76 ${bar-2}`)+cord(`M46 ${bar+9} C54 ${bar+4} 66 ${bar+4} 74 ${bar+9}`,7);
-  }else{const n=k===0?1:k===1?2:3,sp=15,xs=Array.from({length:n},(_,j)=>60+(j-(n-1)/2)*sp),ry=14,top=bar-ry,bot=bar+ry;
-    fronts+=cord(`M60 0 V14`)+`<rect x="55" y="12" width="10" height="9" rx="2" fill="${D}"/>`;
-    fronts+=cord(`M57 21 C${xs[0]-4} 30 ${xs[0]-2} ${top-10} ${xs[0]} ${top}`);
-    xs.forEach((x,j)=>{fronts+=cord(`M${x} ${top} C${x-9} ${top+6} ${x-9} ${bot-6} ${x} ${bot}`);
-      const nx=j<n-1?xs[j+1]:x;backs+=back(`M${x} ${bot} C${x+8} ${bot-4} ${nx+6} ${top+4} ${nx} ${top}`)});
-    fronts+=cord(`M${xs[n-1]} ${top} C${xs[n-1]+2} ${top-10} 66 30 63 21`);}
-  return`<svg viewBox="0 0 120 160" width="${px*120/160}" height="${px}" aria-hidden="true" style="display:block;flex:none">${backs}${mail}${fronts}</svg>`}
+  // Line end at the riser: sewn eye (red sleeve, zig-zag splice) on a screw-gate quick link; riser webbing through the bottom; rubber ring twisted in a figure-8 on the side.
+  const R='#d23a2e',RD='#7d1b14',RB='#a3271e',S='#aab3bb',SD='#4f5963',SH='#f1f4f6',W=6.4;
+  const cord=(d,w=W)=>`<path d="${d}" fill="none" stroke="${RD}" stroke-width="${w+2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${R}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const back=(d,w=W)=>`<path d="${d}" fill="none" stroke="${RD}" stroke-width="${w+2.4}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${RB}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const cx=60,cy=92,r=27,yb=x=>cy-Math.sqrt(Math.max(0,r*r-(x-cx)*(x-cx))),T=5.5; // top arc of the link, half bar thickness
+  const P='M33 92 A27 27 0 0 1 87 92 V126 A27 27 0 0 1 33 126 Z';
+  const link=`<path d="${P}" fill="none" stroke="${SD}" stroke-width="12"/><path d="${P}" fill="none" stroke="${S}" stroke-width="8.6"/><path d="M42 76 A23 23 0 0 1 78 76" fill="none" stroke="${SH}" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="25" y="96" width="16" height="26" rx="3" fill="${SD}"/><rect x="27.5" y="98.5" width="11" height="21" rx="2" fill="${S}"/><path d="M33 100v17" stroke="${SH}" stroke-width="1.6"/>
+    <path d="M44 148 L40 170 H80 L76 148" fill="#2b2b2b"/><path d="M37 140 Q60 162 83 140" fill="none" stroke="#2b2b2b" stroke-width="10"/><path d="M45 155v14M75 155v14" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>`;
+  const ringB=`<path d="M87 102 C77 102 77 114 87 114 M87 114 C97 114 97 126 87 126" fill="none" stroke="#151515" stroke-width="3.2"/>`,
+        ringF=`<path d="M87 102 C97 102 97 114 87 114 M87 114 C77 114 77 126 87 126" fill="none" stroke="#151515" stroke-width="3.2"/>`;
+  const splice=`${cord('M60 0 V22',W+.6)}<path d="M56.6 4 l6.8 3.4 -6.8 3.4 6.8 3.4 -6.8 3.4 6.8 3.4" fill="none" stroke="#fff" stroke-width="1.1"/>`;
+  let backs='',fronts=splice;const top=x=>yb(x)-T-1.5,bot=x=>yb(x)+T+1.5;
+  if(k===2){ // girth hitch (lark's head): collar across the top, one turn round the bar each side, the eye's legs out through the collar
+    const xl=47,xr=73;
+    backs+=back(`M${xl+1} ${bot(xl)} C${xl+2} ${bot(xl)+8} ${xl+11} ${bot(xl)+8} ${xl+12} ${yb(xl+12)}`)+back(`M${xr-1} ${bot(xr)} C${xr-2} ${bot(xr)+8} ${xr-11} ${bot(xr)+8} ${xr-12} ${yb(xr-12)}`);
+    fronts+=cord(`M57 22 C52 34 55 48 57 ${top(57)-6}`)+cord(`M63 22 C68 34 65 48 63 ${top(63)-6}`);
+    fronts+=cord(`M${xl+3} ${top(xl)-4} C${xl-2} ${top(xl)} ${xl-1} ${bot(xl)-3} ${xl+1} ${bot(xl)}`)+cord(`M${xr-3} ${top(xr)-4} C${xr+2} ${top(xr)} ${xr+1} ${bot(xr)-3} ${xr-1} ${bot(xr)}`);
+    fronts+=cord(`M${xl+3} ${top(xl)-4} C${xl+9} ${top(60)-12} ${xr-9} ${top(60)-12} ${xr-3} ${top(xr)-4}`,W+.6);
+  }else{ // eye round the bar: none = once, single = one extra turn, double = two extra turns
+    const m=k===0?1:k===1?2:3,sp=12,xs=Array.from({length:m},(_,j)=>cx+(j-(m-1)/2)*sp-3);
+    fronts+=cord(`M57.5 22 C${xs[0]-12} 38 ${xs[0]-9} ${top(xs[0]-5)-9} ${xs[0]-5} ${top(xs[0]-5)}`);
+    xs.forEach((x,j)=>{const a=x-5,b=x+3;fronts+=cord(`M${a} ${top(a)} C${a+2} ${yb(a)} ${b-2} ${yb(b)} ${b} ${bot(b)}`); // across the front of the bar
+      const nx=j<m-1?xs[j+1]-5:x+9;backs+=back(`M${b} ${bot(b)} C${b+1} ${bot(b)+8} ${nx+1} ${bot(nx)+8} ${nx} ${yb(nx)}`)}); // under the bar and up behind it
+    const e=xs[m-1]+9;fronts+=cord(`M${e} ${top(e)} C${e+3} ${top(e)-10} ${e+3} 38 62.5 22`);
+  }
+  return`<svg viewBox="0 0 120 170" width="${px*120/170}" height="${px}" aria-hidden="true" style="display:block;flex:none">${ringB}${backs}${link}${ringF}${fronts}</svg>`}
 function loopLegend(s){const v=lv(s);return`<div class="lpl">${LN.map((n,k)=>`<div class="lpi">${loopIcon(k,150)}<div><b>${n}</b><br><span class="muted mono">${k?v[k]+' mm':'0 mm'}</span><br><span class="muted" style="font-size:.8rem">${['eye round once','one extra turn','lark’s head hitch','two extra turns'][k]}</span></div></div>`).join('')}</div>
   <p class="muted" style="margin:6px 0 0;font-size:.8rem"></p>`}
 /* rigging: Ozone two-liner layout (Lyght; Photon assumed the same platform) */
