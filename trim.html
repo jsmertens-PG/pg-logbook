@@ -78,6 +78,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp .lpi { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; line-height: 1.3; }
 #trimApp .lpcap { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin-top: 6px; font-size: .9rem; }
 #trimApp .lpcap span { display: block; color: var(--muted); }
+#trimApp .lpo { margin-top: 14px; font-size: .85rem; } #trimApp .lpo td, #trimApp .lpo th { padding: 4px 6px; }
 #trimApp .lpc { display: inline-flex; align-items: center; gap: 4px; }
 #trimApp .stickyfig { border-top: 0; position: sticky; top: var(--tnav, 56px); z-index: 20; background: var(--card, var(--surface)); padding-top: 8px; padding-bottom: 8px; box-shadow: 0 8px 14px -12px rgba(0,0,0,.35); }
 #trimApp .stickyfig .fig { height: clamp(220px, 36vw, 320px); }
@@ -135,7 +136,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
   #trimApp .big label { font-size: .75rem !important; }
   #trimApp .big .lab { font-size: 32px !important; }
   #trimApp .big input { font-size: 28px !important; min-height: 52px !important; }
-  #trimApp .grid { margin-top: 8px !important; gap: 2px !important; grid-template-columns: 40px repeat(13, minmax(0,1fr)) !important; }
+  #trimApp .grid { margin-top: 8px !important; gap: 2px !important; grid-template-columns: 40px repeat(var(--n,13), minmax(0,1fr)) !important; }
   #trimApp .cell { min-height: 26px !important; font-size: 11px; }
   #trimApp .rg { gap: 8px !important; }
   #trimApp .rc { padding: 8px !important; }
@@ -177,12 +178,15 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 <script>
 (()=>{'use strict';
 /* ---------- data ---------- */
-const N=13,LN=['none','single','girth hitch','double'],LS=['—','1×','girth','2×'],LV=[0,-9,-14,-18];
-const grp=i=>i<4?0:i<8?1:2,GRN=['1–4','5–8','9–13'];
+let N=13;const LN=['none','single','girth hitch','double'],LS=['—','1×','girth','2×'],LV=[0,-9,-14,-18];
+const grp=i=>i<4?0:i<8?1:2,GRN=()=>['1–4','5–8','9–'+N],useG=g=>{N=g&&g.A?g.A.length:13};
 const LY={"XS":{"A":[6649,6554,6521,6551,6484,6358,6294,6306,6150,6038,5978,5917,5912],"B":[6611,6521,6487,6515,6450,6330,6265,6271,6137,6043,6002,5936,5936]},"S":{"A":[6979,6881,6846,6878,6806,6674,6607,6618,6449,6332,6267,6197,6191],"B":[6938,6844,6809,6838,6761,6635,6567,6572,6429,6330,6285,6216,6217]},"MS":{"A":[7259,7157,7121,7154,7077,6940,6869,6880,6702,6579,6510,6437,6431],"B":[7214,7117,7081,7110,7031,6900,6829,6834,6687,6584,6536,6457,6457]},"ML":{"A":[7521,7415,7378,7412,7331,7190,7117,7128,6946,6818,6746,6670,6663],"B":[7476,7376,7338,7369,7289,7153,7079,7084,6925,6817,6767,6691,6690]},"L":{"A":[7752,7643,7605,7639,7559,7412,7336,7347,7159,7027,6952,6872,6864],"B":[7707,7604,7566,7597,7524,7383,7306,7311,7152,7040,6989,6893,6892]}};
 const FL={A:[0,0,1],B:[1,1,1]};
-const BUILTIN=[...Object.keys(LY).map(sz=>({id:'g-lyght-'+sz.toLowerCase(),brand:'Ozone',model:'Lyght',size:sz,A:LY[sz].A,B:LY[sz].B,fl:FL,rig:'ozone2',src:'Ozone Lyght line details (OzoneCAD, Sep 2024)',builtin:1})),
-  {id:'g-photon-xl',brand:'Ozone',model:'Photon',size:'XL',A:[8009,7898,7859,7894,7816,7665,7587,7597,7398,7260,7186,7102,7094],B:[7979,7872,7833,7865,7783,7638,7558,7562,7403,7285,7231,7124,7123],fl:FL,rig:'ozone2',src:'Factory columns of your Photon XL trim sheet',builtin:1}];
+const NEWG={"zeolite":{"S":{"A":[7197.6,7173.6,7139.6,7144.6,7061.6,7033.6,6963.6,6957.6,6811,6764,6677,6672,6620,6613,6414,6364,6360],"B":[7145,7120,7086,7093,7022,6993,6925,6923,6821,6772,6687,6683,6641,6632,6438,6412,6402]},"MS":{"A":[7444.6,7419.6,7384.6,7390.6,7304.6,7273.6,7203.6,7197.6,7043,6993,6903,6897,6837,6830,6622,6569,6562],"B":[7382,7355,7321,7328,7254,7223,7153,7150,7046,6994,6906,6901,6857,6847,6645,6618,6605]},"ML":{"A":[7689.6,7661.6,7626.6,7633.6,7550.6,7517.6,7443.6,7437.6,7285,7232,7136,7129,7067,7059,6843,6789,6779],"B":[7634,7606,7576,7583,7500,7467,7394,7392,7283,7229,7136,7129,7083,7073,6867,6838,6823]}},"alpina5":{"XS":{"A":[6503,6435,6398,6418,6348,6263,6197,6202,6060,5979,5918,5901,5836,5814,5837],"B":[6480,6413,6370,6388,6344,6252,6171,6154,6053,5973,5928,5916,5848,5854,5864]},"S":{"A":[6802,6732,6693,6715,6641,6552,6482,6486,6336,6251,6187,6167,6096,6073,6097],"B":[6770,6700,6656,6675,6630,6534,6450,6432,6326,6242,6194,6182,6109,6115,6124]},"MS":{"A":[7078,7005,6966,6987,6910,6817,6744,6748,6589,6500,6433,6412,6337,6312,6337],"B":[7043,6971,6926,6945,6898,6798,6710,6691,6581,6493,6444,6430,6350,6355,6366]},"ML":{"A":[7317,7242,7201,7224,7145,7049,6973,6978,6812,6719,6650,6628,6544,6519,6544],"B":[7284,7209,7163,7184,7136,7033,6942,6923,6805,6714,6662,6648,6557,6563,6573]},"L":{"A":[7542,7465,7423,7447,7365,7266,7188,7192,7026,6930,6859,6835,6761,6734,6760],"B":[7508,7432,7385,7406,7356,7250,7156,7137,7020,6926,6873,6858,6774,6780,6790]},"XL":{"A":[7820,7740,7698,7722,7639,7536,7455,7459,7289,7190,7115,7090,7008,6980,7007],"B":[7787,7708,7659,7682,7638,7527,7431,7410,7283,7185,7130,7114,7022,7027,7038]}},"delta5":{"XS":{"A":[6503,6435,6398,6418,6348,6263,6197,6202,6060,5979,5918,5901,5836,5814,5837],"B":[6480,6413,6370,6388,6344,6252,6171,6154,6053,5973,5928,5916,5848,5854,5864]},"S":{"A":[6802,6732,6693,6715,6641,6552,6482,6486,6336,6251,6187,6167,6096,6073,6097],"B":[6770,6700,6656,6675,6630,6534,6450,6432,6326,6242,6194,6182,6109,6115,6124]},"MS":{"A":[7078,7005,6966,6987,6910,6817,6744,6748,6589,6500,6433,6412,6337,6312,6337],"B":[7043,6971,6926,6945,6898,6798,6710,6691,6581,6493,6444,6430,6350,6355,6366]},"ML":{"A":[7317,7242,7201,7224,7145,7049,6973,6978,6812,6719,6650,6628,6544,6519,6544],"B":[7284,7209,7163,7184,7136,7033,6942,6923,6805,6714,6662,6648,6557,6563,6573]},"L":{"A":[7542,7465,7423,7447,7365,7266,7188,7192,7026,6930,6859,6835,6761,6734,6760],"B":[7508,7432,7385,7406,7356,7250,7156,7137,7020,6926,6873,6858,6774,6780,6790]},"XL":{"A":[7820,7740,7698,7722,7639,7536,7455,7459,7289,7190,7115,7090,7008,6980,7007],"B":[7787,7708,7659,7682,7638,7527,7431,7410,7283,7185,7130,7114,7022,7027,7038]}}};
+const BUILTIN=[...Object.keys(LY).map(sz=>({id:'g-lyght-'+sz.toLowerCase(),brand:'Ozone',model:'Lyght',size:sz,A:LY[sz].A,B:LY[sz].B,fl:FL,rig:'ozone2',lvo:1,src:'Ozone Lyght line details (OzoneCAD, Sep 2024)',builtin:1})),
+  {id:'g-photon-xl',brand:'Ozone',model:'Photon',size:'XL',A:[8009,7898,7859,7894,7816,7665,7587,7597,7398,7260,7186,7102,7094],B:[7979,7872,7833,7865,7783,7638,7558,7562,7403,7285,7231,7124,7123],fl:FL,rig:'ozone2',src:'Factory columns of your Photon XL trim sheet',builtin:1},
+  ...[['alpina5','Alpina 5','Ozone Alpina 5 line chart (OzoneCAD, Nov 2025)','ozone3',FL],['delta5','Delta 5','Ozone Delta 5 line chart (OzoneCAD, 2025)','ozone3',FL],['zeolite','Zeolite GT','Ozone Zeolite GT line chart','zeolite',{A:[0,0,0],B:[1,1,1]}]]
+    .flatMap(([k,model,src,rig,fl])=>Object.keys(NEWG[k]).map(sz=>({id:'g-'+k+'-'+sz.toLowerCase(),brand:'Ozone',model,size:sz,A:NEWG[k][sz].A,B:NEWG[k][sz].B,fl,rig,lvo:1,src,builtin:1})))];
 const mk=(LA,LB,RA,RB)=>({L:{A:LA,B:LB},R:{A:RA,B:RB}});
 const lpOf=(LAc,LBc,RAc,RBc,LAp,LBp,RAp,RBp)=>({L:{A:LAc.map((c,g)=>({c,p:LAp[g]})),B:LBc.map((c,g)=>({c,p:LBp[g]}))},R:{A:RAc.map((c,g)=>({c,p:RAp[g]})),B:RBc.map((c,g)=>({c,p:RBp[g]}))}});
 const nb=a=>a.concat([null,null]);
@@ -236,9 +240,9 @@ const gliders=()=>[...BUILTIN,...Object.values(ST.gliders)];
 const G=id=>gliders().find(g=>g.id===id);
 const S=()=>ST.sessions[ST.cur];
 // Loop sizes. Lyght: Ozone's 11 mm per loop; girth hitch and double scaled from the 9/14/18 set (not published by Ozone).
-const LVO=[0,-11,-17,-22],defLV=g=>g&&/lyght/i.test(g.model||'')?LVO:LV;
+const LVO=[0,-11,-17,-22],defLV=g=>g&&(g.lvo||/lyght/i.test(g.model||''))?LVO:LV;
 const lv=s=>{const d=defLV(G(s.gid));if(!s.lv)return d;if(d===LVO&&s.lv.join()===LV.join())return LVO;return s.lv};
-const dl=(s,sd,l,g)=>{const x=s.lp[sd][l][g],v=lv(s);return v[x.p]-v[x.c]};
+const dl=(s,sd,l,g)=>{const x=s.lp[sd][l][g],v=lv(s);if(!x)return 0;return v[x.p]-v[x.c]};
 /* schematic of each loop type on a riser maillon (line from above, maillon below) */
 function loopIcon(k,px=64){
   // Line end at the riser: sewn eye (red sleeve, zig-zag splice) on a screw-gate quick link; riser webbing through the bottom; rubber ring twisted in a figure-8 on the side.
@@ -271,26 +275,44 @@ function loopIcon(k,px=64){
 function loopLegend(s){const v=lv(s);return`<div class="lpl">${LN.map((n,k)=>`<div class="lpi">${loopIcon(k,150)}<div><b>${n}</b><br><span class="muted mono">${k?v[k]+' mm':'0 mm'}</span><br><span class="muted" style="font-size:.8rem">${['eye round once','one extra turn','lark’s head hitch','two extra turns'][k]}</span></div></div>`).join('')}</div>
   <p class="muted" style="margin:6px 0 0;font-size:.8rem"></p>`}
 /* rigging: Ozone two-liner layout (Lyght; Photon assumed the same platform) */
-const T=(n,...c)=>({n,c}),LA=i=>({leaf:'A',i:i-1}),LB=i=>({leaf:'B',i:i-1}),LC=i=>({leaf:'C',i:i-1});
-const RIG={ozone2:{
+const T=(n,...c)=>({n,c}),LA=i=>({leaf:'A',i:i-1}),LB=i=>({leaf:'B',i:i-1}),LC=i=>({leaf:'C',i:i-1}),LX=(i,nm)=>({leaf:'C',i:i-1,nm});
+const RIG={ozone2:{stabB:11,aux:'AR3 riser',notes:['B12–13 (stabilo) hang on AR3: measure from AR3; riser loops can’t change AoA there.','A1–A8: measure the a point.','C lines move with their BR riser; not measured.'],
   A:[{root:'A riser',k:0,t:T('AR1',T('AM1',LA(1),LA(2)),T('AM2',LA(3),LA(4)))},
      {root:'A riser',k:1,t:T('AR2',T('AM3',LA(5),LA(6)),T('AM4',LA(7),LA(8)))},
      {root:'AR3 riser',k:2,t:T('AR3',T('AML1',T('AM5',LA(9),LA(10)),LA(11)),T('AML2',T('AM6',LA(12),LB(12)),T('AM7',LA(13),LB(13))))}],
   B:[{root:'B riser',k:0,t:T('BR1',T('BM1',LB(1),LC(1),LB(2),LC(2)),T('BM2',LB(3),LC(3),LB(4),LC(4)))},
      {root:'B riser',k:1,t:T('BR2',T('BM3',LB(5),LC(5),LB(6),LC(6)),T('BM4',LB(7),LC(7),LB(8),LC(8)))},
-     {root:'B riser',k:2,t:T('BR3',T('BRU3',T('BM5',LB(9),LB(10)),LB(11)))}]}};
-function riserOf(g,l,i){if(g&&g.rig==='ozone2'&&l==='B'&&i>=11)return['A',2];return[l,grp(i)]}
+     {root:'B riser',k:2,t:T('BR3',T('BRU3',T('BM5',LB(9),LB(10)),LB(11)))}]},
+  ozone3:{stabB:12,aux:'A3 riser',bName:['B1','B2','B4','B5','B7','B8','B10','B11','B13','B14','B15','B16','B17','B18','B19'],
+    notes:['Positions follow the A lines (ribs): the rear line measured at each is the B line on the same rib (B1, B2, B4, B5, B7, B8, B10, B11, B13–B19).','B3, B6, B9, B12 sit between A ribs: not measured here; they move with BR1/BR2.','B17–19 (tip) hang on the A3 riser: measure from the A3 riser; riser loops can’t change AoA there.','A1–A8: measure the a point. C lines move with their BR riser; not measured.'],
+  A:[{root:'A riser',k:0,t:T('AR1',T('AM1',LA(1),LA(2)),T('AM2',LA(3),LA(4)))},
+     {root:'A riser',k:1,t:T('AR2',T('AM3',LA(5),LA(6)),T('AM4',LA(7),LA(8)))},
+     {root:'A3 riser',k:2,t:T('ARU3',T('AML1',T('AM5',LA(9),LA(10)),T('AM6',LA(11),LA(12))),T('AML2',T('AM7',LA(13),LA(14),LB(13),LB(14)),T('AM8',LA(15),LB(15))))}],
+  B:[{root:'B riser',k:0,t:T('BR1',T('BM1',LB(1),LB(2),LX(2.5,'B3')),T('BM2',LB(3),LB(4),LX(4.5,'B6')))},
+     {root:'B riser',k:1,t:T('BR2',T('BM3',LB(5),LB(6),LX(6.5,'B9')),T('BM4',LB(7),LB(8),LX(8.5,'B12')))},
+     {root:'B riser',k:2,t:T('BRU3',T('BM5',LB(9),LB(10)),T('BM6',LB(11),LB(12)))}]},
+  zeolite:{tipA:14,aux:'A2 riser',cName:'D',bName:['C1','C2','C3','C4','C5','C6','C7','C8','B9','B10','B11','B12','B13','B14','B15','B16','B17'],
+    notes:['Positions 1–8: the rear line on the B riser is C (C1–C8); B1–B8 sit on the A riser just behind A. From 9 out it is B.','A1–A8: measure the A point. D lines move with their BR riser; not measured.','A15–17 and B15–17 hang on AR4 (A2 riser): measure from the A2 riser; riser loops can’t change AoA there. AR4 has a factory single loop.'],
+  A:[{root:'A riser',k:0,t:T('AR1',T('AML1',LA(1),LA(2)),T('AML2',LA(3),LA(4)))},
+     {root:'A riser',k:1,t:T('AR2',T('AML3',LA(5),LA(6)),T('AML4',LA(7),LA(8)))},
+     {root:'A2 riser',k:2,t:T('AR3',T('AML5',T('AMU1',LA(9),LA(10)),T('AMU2',LA(11),LA(12))),T('AML6',LA(13),LA(14)))},
+     {root:'A2 riser',k:3,t:T('AR4',T('AML7',LA(15),LA(16),LB(15),LB(16)),T('AML8',LA(17),LB(17)))}],
+  B:[{root:'B riser',k:0,t:T('BR1',T('CML1',LB(1),LC(1),LB(2),LC(2)),T('CML2',LB(3),LC(3),LB(4),LC(4)))},
+     {root:'B riser',k:1,t:T('BR2',T('CML3',LB(5),LC(5),LB(6),LC(6)),T('CML4',LB(7),LC(7),LB(8),LC(8)))},
+     {root:'B riser',k:2,t:T('BR3',T('BML1',T('BMU1',LB(9),LB(10)),T('BMU2',LB(11),LB(12))),T('BML2',LB(13),LB(14)))}]}};
+function riserOf(g,l,i){const R=g&&RIG[g.rig];if(R){if(R.tipA!=null&&i>=R.tipA)return['A',3];if(l==='B'&&R.stabB!=null&&i>=R.stabB)return['A',2]}return[l,grp(i)]}
+const lname=(g,l,i)=>{const R=g&&RIG[g.rig];return l==='B'&&R&&R.bName&&R.bName[i]?R.bName[i]:l+(i+1)};
 const lineDelta=(s,sd,l,i)=>{const [L,k]=riserOf(G(s.gid),l,i);return dl(s,sd,L,k)};
 function carries(g,L,k){const out={A:[],B:[]};['A','B'].forEach(l=>{for(let i=0;i<N;i++){const [r,kk]=riserOf(g,l,i);if(r===L&&kk===k)out[l].push(i+1)}});
-  const rng=a=>!a.length?'':a.length===1?a[0]:a[0]+'–'+a[a.length-1];return[out.A.length?'A'+rng(out.A):'',out.B.length?'B'+rng(out.B):''].filter(Boolean).join(' ')}
-const RCOL=['#2e8b74','#c26a1b','#6a4bb3'];
-function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const HL=o.hlc||'var(--ink)',mini=!!o.mini,X=i=>40+(12-i)*50,YA=[16,85,128,163],YB=[528,455,405,370];
+  const nm=(l,a)=>{if(!a.length)return'';const n=a.map(i=>lname(g,l,i-1)),f=n[0],e=n[n.length-1];return a.length===1?f:f[0]===e[0]?f+'–'+e.slice(1):f+'–'+e};return[nm('A',out.A),nm('B',out.B)].filter(Boolean).join(' ')}
+const RCOL=['#2e8b74','#c26a1b','#6a4bb3','#7d858c'];
+function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';useG(g);const HL=o.hlc||'var(--ink)',mini=!!o.mini,X=i=>40+(N-1-i)*600/(N-1),YA=[16,85,128,163],YB=[528,455,405,370];
   const leafPt=l=>l.leaf==='A'?[X(l.i),l.i<8?205:225]:l.leaf==='B'?[X(l.i),300]:[X(l.i)+12,322];
   const leaves=n=>n.leaf?[n]:n.c.flatMap(leaves);
   const hl=o.hl?`${o.hl[0]}${o.hl[1]}`:null;const onPath=n=>hl&&leaves(n).some(x=>x.leaf+x.i===hl);
   let edges='',labels='',dots='';
   const draw=(side,tr)=>{const col=RCOL[tr.k],Y=side==='A'?YA:YB;
-    const rootX=side==='A'?(tr.root==='AR3 riser'?430:470):400;
+    const rootX=side==='A'?(tr.root==='A riser'?470:430):400;
     const walk=(n,px,py,d)=>{let x,y;if(n.leaf){[x,y]=leafPt(n);if(n.leaf==='A'&&n.i<8){y=190}}else{const ls=leaves(n);x=ls.reduce((t,q)=>t+leafPt(q)[0],0)/ls.length;y=Y[d]}
       const on=onPath(n),op=(hl&&!on)||o.dim?.22:1;edges+=`<path d="M${px} ${py}L${x} ${y}" stroke="${on?HL:col}" stroke-width="${on?3.2*(o.k||1):1.6*(o.k||1)}" opacity="${op}" fill="none"/>`;
       if(!n.leaf&&!mini)labels+=`<text x="${(px+x)/2+(side==='A'?6:6)}" y="${(py+y)/2}" font-size="10" fill="var(--muted)" opacity="${op}">${n.n}</text>`;
@@ -298,37 +320,32 @@ function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const HL=o.hlc||'var(-
         if(n.leaf==='A'&&n.i<8)pts.forEach(([qx,qy])=>edges+=`<path d="M${x} ${y}L${qx} ${qy}" stroke="${on?HL:col}" stroke-width="${on?3*(o.k||1):1.4*(o.k||1)}" opacity="${op}"/>`);
         pts.forEach(([qx,qy,ab],k)=>{const fill=o.dots?o.dots(n.leaf,n.i):null;const big=on&&(n.leaf!=='A'||n.i>=8||ab==='a');
           dots+=`<circle cx="${qx}" cy="${qy}" r="${(big?7:4.2)*(o.k||1)**.6}" fill="${big?HL:(fill||'var(--surface)')}" stroke="${on?HL:col}" stroke-width="${big?2.5:1.5}" opacity="${(hl&&!on)||o.dim?.35:1}"/>`;
-          if(!mini&&ab!=='b')labels+=`<text x="${qx+7}" y="${qy+(n.leaf==='C'?12:-6)}" font-size="9" fill="var(--muted)">${n.leaf}${n.i+1}${ab}${n.leaf==='B'&&n.i>=11?' stabilo':''}</text>`})}
+          if(!mini&&ab!=='b')labels+=`<text x="${qx+7}" y="${qy+(n.leaf==='C'?12:-6)}" font-size="9" fill="var(--muted)">${n.nm||(n.leaf==='B'?lname(g,'B',n.i):n.leaf==='C'?(R.cName||'C')+(n.i+1):'A'+(n.i+1)+ab)}${n.leaf==='B'&&isStab(g,'B',n.i)?' tip':''}</text>`})}
       else n.c.forEach(c=>walk(c,x,y,d+1))};
     walk(tr.t,rootX,Y[0],1)};
   R.A.forEach(t=>draw('A',t));R.B.forEach(t=>draw('B',t));
   const ribs=Array.from({length:N},(_,i)=>`<line x1="${X(i)}" x2="${X(i)}" y1="198" y2="332" stroke="var(--line)"/>`+(o.noNum?'':`<text x="${X(i)}" y="${mini?350:350}" text-anchor="middle" font-size="${mini?14:11}" fill="var(--muted)" font-family="var(--font-data)">${i+1}</text>`)).join('');
   if(o.inner)return`<rect x="18" y="196" width="656" height="140" fill="var(--sunk)" rx="10"/>${ribs}${edges}${dots}<circle cx="470" cy="16" r="5" fill="var(--ink)"/><circle cx="430" cy="16" r="5" fill="var(--ink)"/><circle cx="400" cy="528" r="5" fill="var(--ink)"/>`;
-  const roots=mini?'':`<text x="476" y="14" font-size="12" fill="var(--ink)">A riser</text><text x="424" y="14" font-size="12" fill="var(--ink)" text-anchor="end">AR3 riser</text><text x="408" y="540" font-size="12" fill="var(--ink)">B riser</text>`;
+  const roots=mini?'':`<text x="476" y="14" font-size="12" fill="var(--ink)">A riser</text><text x="424" y="14" font-size="12" fill="var(--ink)" text-anchor="end">${R.aux||'AR3 riser'}</text><text x="408" y="540" font-size="12" fill="var(--ink)">B riser</text>`;
   return`<svg viewBox="0 0 690 548" role="img" aria-label="Rigging of the ${esc(g.model)}, half wing, tip at left, centre at right" style="width:100%;height:auto;display:block${mini?'':';min-width:600px'}">
     <rect x="18" y="196" width="656" height="140" fill="var(--sunk)" rx="10"/>${ribs}${edges}${dots}${labels}${roots}
     <circle cx="470" cy="16" r="5" fill="var(--ink)"/><circle cx="430" cy="16" r="5" fill="var(--ink)"/><circle cx="400" cy="528" r="5" fill="var(--ink)"/>
     ${mini?'':`<text x="22" y="190" font-size="11" fill="var(--muted)">tip</text><text x="668" y="190" font-size="11" fill="var(--muted)" text-anchor="end">centre</text>`}</svg>`}
-function rigFull(g,l,i,sd){if(!RIG[g.rig])return'';const HLC=RCOL[riserOf(g,l,i)[1]],X=k=>40+(12-k)*50;
+function rigFull(g,l,i,sd){if(!RIG[g.rig])return'';useG(g);const HLC=RCOL[riserOf(g,l,i)[1]],X=k=>40+(N-1-k)*600/(N-1);
   const half=side=>rigSvg(g,{mini:true,inner:true,noNum:true,k:2.6,hl:side===sd?[l,i]:null,dim:side!==sd,hlc:HLC});
   const nums=Array.from({length:N},(_,k)=>`<text x="${X(k)}" y="356" text-anchor="middle" font-size="18" fill="var(--muted)" font-family="var(--font-data)">${k+1}</text><text x="${1380-X(k)}" y="356" text-anchor="middle" font-size="18" fill="var(--muted)" font-family="var(--font-data)">${k+1}</text>`).join('');
   return`<svg viewBox="0 0 1380 548" role="img" aria-label="Whole wing rigging, ${SIDE[sd]} ${l}${i+1} highlighted" style="width:100%;height:auto;display:block">
     <g>${half('L')}</g><g transform="translate(1380 0) scale(-1 1)">${half('R')}</g>${nums}
     <line x1="690" x2="690" y1="180" y2="350" stroke="var(--ink)" stroke-dasharray="4 5"/>
     <text x="24" y="182" font-size="24" font-weight="700" fill="${sd==='L'?HLC:'var(--muted)'}">LEFT</text><text x="1356" y="182" font-size="24" font-weight="700" text-anchor="end" fill="${sd==='R'?HLC:'var(--muted)'}">RIGHT</text></svg>`}
-function rigView(){const s=S(),g=(s&&G(s.gid))||G(ST.rigG)||G('g-lyght-l');let mode=ST.rigMode||'risers',side=ST.rigSide||'L';
+function rigView(){const s=S(),g=(s&&G(s.gid))||G(ST.rigG)||G('g-lyght-l');useG(g);let mode=ST.rigMode||'risers',side=ST.rigSide||'L';
   const paint=()=>{const can=!!(s&&G(s.gid)===g);const dots=mode==='risers'||!can?null:(l,i)=>{if(l==='C')return null;const a=aoa(s,side,i,mode==='after');if(a==null)return null;return Math.abs(a-tgt(s))<=tol(s)?'var(--ink)':a>tgt(s)?'var(--t-fast)':'var(--t-slow)'};
-    app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">${esc(g.brand+' '+g.model)} rigging</h2><p class="muted">Half wing, tip left. Colour = riser group.${g.rig&&g.id!=='g-lyght-'+g.size.toLowerCase()?' Photon assumed to share the Lyght’s rigging (same platform).':''}</p></div>
+    app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">${esc(g.brand+' '+g.model)} rigging</h2><p class="muted">Half wing, tip left. Colour = riser group.${g.model==='Photon'?' Photon assumed to share the Lyght’s rigging (same platform).':g.model==='Delta 5'||g.model==='Alpina 5'?' Alpina 5 and Delta 5 share the same line plan.':''}</p></div>
     ${RIG[g.rig]?`${can?`<div class="row" style="margin:6px 0">${chips('rm',mode,[['risers','Riser groups'],['now','AoA now'],['after','AoA after loops']])}${mode!=='risers'?chips('rs',side,[['L','Left'],['R','Right']]):''}</div>`:''}
     <div class="scroll" style="border:1px solid var(--line)">${rigSvg(g,{dots})}</div>
-    <div class="row" style="margin:8px 0;gap:14px;font-size:.9rem">${[0,1,2].map(k=>`<span><i style="display:inline-block;width:14px;height:4px;background:${RCOL[k]};vertical-align:middle;margin-right:6px"></i>AR${k+1}: ${carries(g,'A',k)} · BR${k+1}: ${carries(g,'B',k)}</span>`).join('')}</div>
+    <div class="row" style="margin:8px 0;gap:14px;font-size:.9rem">${[0,1,2,3].filter(k=>k<3||RIG[g.rig].A.some(t=>t.k===k)).map(k=>`<span><i style="display:inline-block;width:14px;height:4px;background:${RCOL[k]};vertical-align:middle;margin-right:6px"></i>AR${k+1}: ${carries(g,'A',k)}${k<3?` · BR${k+1}: ${carries(g,'B',k)}`:''}</span>`).join('')}</div>
     ${mode!=='risers'&&can?'<p class="muted">Black in tolerance · blue fast · red slow</p>':''}
-    <section class="card"><h3>For trimming</h3><ul style="margin:8px 0 0;padding-left:20px">
-      
-      <li>B12–13 (stabilo) hang on AR3: measure from AR3; riser loops can’t change AoA there.</li>
-      <li>A1–A8: measure the a point.</li>
-      <li>C lines move with their BR riser; not measured.</li>
-      </ul></section>`:`<p>No rigging diagram for this glider.</p>`}
+    <section class="card"><h3>For trimming</h3><ul style="margin:8px 0 0;padding-left:20px">${(RIG[g.rig].notes||[]).map(x=>`<li>${x}</li>`).join('')}</ul></section>`:`<p>No rigging diagram for this glider.</p>`}
     <div class="row"><span class="muted">Glider:</span>${chips('rg2',g.id,gliders().filter(x=>RIG[x.rig]).map(x=>[x.id,x.model+' '+x.size]))}</div>`;
     app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{mode=ST.rigMode=b.dataset.rm;saveLocal();paint()});
     app.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{side=ST.rigSide=b.dataset.rs;saveLocal();paint()});
@@ -339,11 +356,12 @@ function aoa(s,sd,i,after){const f=G(s.gid),a=s.m[sd].A[i],b=s.m[sd].B[i];if(!f|
 function offset(s,l){const f=G(s.gid),d=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const v=s.m[sd][l][i];if(v!=null&&f[l][i]!=null)d.push(v-f[l][i])}});if(!d.length)return 0;d.sort((x,y)=>x-y);return d[d.length>>1]}
 function rel(s,sd,l,i,after){const f=G(s.gid),v=s.m[sd][l][i];if(v==null||f[l][i]==null)return null;return v+(after?lineDelta(s,sd,l,i):0)-f[l][i]-offset(s,l)}
 function gs(s,sd,g,after){let n=0,t=0,ra=0,rn=0;for(let i=0;i<N;i++){if(grp(i)!==g)continue;const v=aoa(s,sd,i,after);if(v!=null){t+=v;n++}const r=rel(s,sd,'A',i,after);if(r!=null){ra+=r;rn++}}return{aoa:n?t/n:null,relA:rn?ra/rn:null,n}}
+const fitM=s=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>{const a=s.m[sd][l];if(a.length!==N)s.m[sd][l]=Array.from({length:N},(_,i)=>a[i]??null)}))};
 const tgt=s=>+s.target||0,tol=s=>+s.tol||10;
 const filled=s=>{const g=G(s.gid);return['L','R'].reduce((n,sd)=>n+['A','B'].reduce((m,l)=>m+s.m[sd][l].filter((v,i)=>v!=null&&(!g||meas(g,l,i))).length,0),0)};
-const isStab=(g,l,i)=>!!(g&&g.rig==='ozone2'&&l==='B'&&i>=11);
+const isStab=(g,l,i)=>{const r=riserOf(g,l,i);return r[0]!==l||r[1]===3};
 const meas=(g,l,i)=>!!(g&&g[l][i]!=null);
-const total=s=>{const f=G(s.gid);let n=0;['A','B'].forEach(l=>{for(let i=0;i<N;i++)if(meas(f,l,i))n+=2});return n};
+const total=s=>{const f=G(s.gid),N=f?f.A.length:13;let n=0;['A','B'].forEach(l=>{for(let i=0;i<N;i++)if(meas(f,l,i))n+=2});return n};
 const anyPlan=s=>['L','R'].some(sd=>['A','B'].some(l=>s.lp[sd][l].some(x=>x.p!==x.c)));
 const fmt=v=>v==null||isNaN(v)?'–':(Math.round(v)>0?'+':Math.round(v)<0?'−':'±')+Math.abs(Math.round(v));
 const cls=(v,s)=>v==null?'':Math.abs(v-tgt(s))<=tol(s)?'':v>tgt(s)?'fast':'slow';
@@ -356,7 +374,7 @@ function fineList(s){const T=tgt(s),f=fineOf(s),out=[];['L','R'].forEach(sd=>{fo
     // slow: shorten A or lengthen B; fast: the opposite. Pick the line that is off in that direction.
     const fix=(l,sh)=>`${l}${i+1} ${sh?'−':'+'}${d}`;
     out.push({pos:sd+(i+1),a,main:useA?fix('A',slow):fix('B',!slow),alt:useA?fix('B',!slow):fix('A',slow)})}});return out}
-function rgTable(s,after){if(after)return`<table class="rgt"><thead><tr><th>Riser</th><th>L</th><th>R</th><th>L−R</th></tr></thead><tbody>${[0,1,2].map(k=>{const a=gs(s,'L',k,true),b=gs(s,'R',k,true);return`<tr><td style="border-left:4px solid ${RCOL[k]};padding-left:6px"><b>${k+1}</b> <span class="muted">${GRN[k]}</span></td><td class="num ${cls(a.aoa,s)}"><b>${fmt(a.aoa)}</b></td><td class="num ${cls(b.aoa,s)}"><b>${fmt(b.aoa)}</b></td><td class="num muted">${a.aoa!=null&&b.aoa!=null?fmt(a.aoa-b.aoa):'–'}</td></tr>`}).join('')}</tbody></table>`;return`<table class="rgt"><thead><tr><th rowspan="2">Riser</th><th colspan="3" class="gh">AoA${after?' after':''}</th><th colspan="2" class="gh">rel A</th></tr><tr><th>L</th><th>R</th><th>L−R</th><th>L</th><th>R</th></tr></thead><tbody>${[0,1,2].map(k=>{const a=gs(s,'L',k,after),b=gs(s,'R',k,after);return`<tr><td style="border-left:4px solid ${RCOL[k]};padding-left:6px"><b>${k+1}</b> <span class="muted">${GRN[k]}</span></td><td class="num ${cls(a.aoa,s)}"><b>${fmt(a.aoa)}</b></td><td class="num ${cls(b.aoa,s)}"><b>${fmt(b.aoa)}</b></td><td class="num muted">${a.aoa!=null&&b.aoa!=null?fmt(a.aoa-b.aoa):'–'}</td><td class="num muted">${fmt(a.relA)}</td><td class="num muted">${fmt(b.relA)}</td></tr>`}).join('')}</tbody></table>`}
+function rgTable(s,after){if(after)return`<table class="rgt"><thead><tr><th>Riser</th><th>L</th><th>R</th><th>L−R</th></tr></thead><tbody>${[0,1,2].map(k=>{const a=gs(s,'L',k,true),b=gs(s,'R',k,true);return`<tr><td style="border-left:4px solid ${RCOL[k]};padding-left:6px"><b>${k+1}</b> <span class="muted">${GRN()[k]}</span></td><td class="num ${cls(a.aoa,s)}"><b>${fmt(a.aoa)}</b></td><td class="num ${cls(b.aoa,s)}"><b>${fmt(b.aoa)}</b></td><td class="num muted">${a.aoa!=null&&b.aoa!=null?fmt(a.aoa-b.aoa):'–'}</td></tr>`}).join('')}</tbody></table>`;return`<table class="rgt"><thead><tr><th rowspan="2">Riser</th><th colspan="3" class="gh">AoA${after?' after':''}</th><th colspan="2" class="gh">rel A</th></tr><tr><th>L</th><th>R</th><th>L−R</th><th>L</th><th>R</th></tr></thead><tbody>${[0,1,2].map(k=>{const a=gs(s,'L',k,after),b=gs(s,'R',k,after);return`<tr><td style="border-left:4px solid ${RCOL[k]};padding-left:6px"><b>${k+1}</b> <span class="muted">${GRN()[k]}</span></td><td class="num ${cls(a.aoa,s)}"><b>${fmt(a.aoa)}</b></td><td class="num ${cls(b.aoa,s)}"><b>${fmt(b.aoa)}</b></td><td class="num muted">${a.aoa!=null&&b.aoa!=null?fmt(a.aoa-b.aoa):'–'}</td><td class="num muted">${fmt(a.relA)}</td><td class="num muted">${fmt(b.relA)}</td></tr>`}).join('')}</tbody></table>`}
 function outCount(s,after){let n=0,m=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const v=gs(s,sd,g,after).aoa;if(v==null)return;m++;if(Math.abs(v-tgt(s))>tol(s))n++}));return!m?'No A/B pairs yet':n?`${n} of ${m} risers out`:'In trim'}
 function vgrid(s,after){let worst=null;['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const v=aoa(s,sd,i,after);if(v!=null&&(!worst||Math.abs(v-tgt(s))>Math.abs(worst.v-tgt(s))))worst={v,sd,i}}});
   const cell=(sd,g)=>{const v=gs(s,sd,g,after).aoa;return`<td class="num ${cls(v,s)}" style="border-left:3px solid ${RCOL[g]}"><b>${fmt(v)}</b></td>`};
@@ -373,7 +391,7 @@ const charts=[];const ro=new ResizeObserver(()=>charts.forEach(c=>c()));
 function spanChart(svg,s,mode){const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;const t=tol(s),T=tgt(s),after=mode==='plan'&&anyPlan(s);
   const pts=[];for(let i=N-1;i>=0;i--)pts.push(['L',i]);for(let i=0;i<N;i++)pts.push(['R',i]);
   let mx=t*1.8;pts.forEach(([sd,i])=>[aoa(s,sd,i,false),aoa(s,sd,i,true)].forEach(v=>{if(v!=null)mx=Math.max(mx,Math.abs(v-T)+3)}));
-  const nar=Wd<520,pl=30,pr=4,pt=18,pb=34,cw=(Wd-pl-pr)/26,y=v=>pt+(H-pt-pb)/2-(v-T)*(H-pt-pb)/(2*mx),y0=y(T),F='font-family="var(--font-data)"';
+  const nar=Wd<520,pl=30,pr=4,pt=18,pb=34,cw=(Wd-pl-pr)/(2*N),y=v=>pt+(H-pt-pb)/2-(v-T)*(H-pt-pb)/(2*mx),y0=y(T),F='font-family="var(--font-data)"';
   let h=`<rect x="${pl}" y="${y(T+t)}" width="${Wd-pl-pr}" height="${y(T-t)-y(T+t)}" fill="var(--t-band)" rx="3"/>`;
   ['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const ks=pts.map(([s2,i],k)=>s2===sd&&grp(i)===g?k:-1).filter(k=>k>=0),x0=pl+Math.min(...ks)*cw,x1=pl+(Math.max(...ks)+1)*cw;h+=`<rect x="${x0+1}" y="${pt}" width="${x1-x0-2}" height="${H-pb-pt}" fill="${RCOL[g]}" opacity=".08"/>`}));
   [4,8].forEach(k=>[13-k,13+k].forEach(c=>h+=`<line x1="${pl+c*cw}" x2="${pl+c*cw}" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-dasharray="2 4" opacity=".7"/>`));
@@ -386,7 +404,7 @@ function spanChart(svg,s,mode){const draw=()=>{const Wd=svg.clientWidth,H=svg.cl
     const bar=(v,fill)=>{const yy=Math.min(y(v),y0),hh=Math.max(1.5,Math.abs(y(v)-y0));return fill?`<rect x="${bx}" y="${yy}" width="${bw}" height="${hh}" rx="1.2" fill="${col(v)}"/>`:`<rect x="${bx+.6}" y="${yy}" width="${bw-1.2}" height="${hh}" rx="1.2" fill="none" stroke="var(--muted)" stroke-width="1.2"/>`};
     if(after){if(m!=null)h+=bar(m,false);if(a!=null)h+=bar(a,true)}else if(m!=null)h+=bar(m,true);
     if(!nar||i%2===0||i===N-1)h+=`<text x="${x+cw/2}" y="${H-pb+12}" text-anchor="middle" font-size="9" ${F} fill="var(--muted)">${i+1}</text>`});
-  h+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y0}" y2="${y0}" stroke="var(--ink)" stroke-width="1"/><line x1="${pl+13*cw}" x2="${pl+13*cw}" y1="${pt-2}" y2="${H-pb+2}" stroke="var(--ink)" stroke-width="1"/>`;
+  h+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y0}" y2="${y0}" stroke="var(--ink)" stroke-width="1"/><line x1="${pl+N*cw}" x2="${pl+N*cw}" y1="${pt-2}" y2="${H-pb+2}" stroke="var(--ink)" stroke-width="1"/>`;
   ['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const ks=pts.map(([s2,i],k)=>s2===sd&&grp(i)===g?k:-1).filter(k=>k>=0),x0=pl+Math.min(...ks)*cw,x1=pl+(Math.max(...ks)+1)*cw;
     h+=`<rect x="${x0+1.5}" y="${H-pb+18}" width="${x1-x0-3}" height="12" rx="6" fill="${RCOL[g]}"/><text x="${(x0+x1)/2}" y="${H-pb+27}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${g+1}</text>`}));
   svg.innerHTML=h};charts.push(draw);ro.observe(svg);draw()}
@@ -408,7 +426,7 @@ function symChart(svg,s,after,compact){const CA='#3d6db5',CB='#d08a1e';const dra
 /* ---------- views ---------- */
 let app=null,view='home',mTab='guided',cursor=0;
 const STEPS=[['home','Checks'],['new','Setup'],['measure','Measure'],['results','Profile'],['loops','Loops'],['gliders','Gliders']];
-function route(){charts.length=0;ro.disconnect();if(['measure','results','loops'].includes(view)&&!S())view='home';
+function route(){charts.length=0;ro.disconnect();useG(S()&&G(S().gid));if(['measure','results','loops'].includes(view)&&!S())view='home';
   root.innerHTML=`<nav class="tsteps" aria-label="Trim steps">${STEPS.map(([v,l])=>`<button type="button" data-go="${v}" ${v===view?'aria-current="page"':''} ${!S()&&['measure','results','loops'].includes(v)?'disabled':''}>${l}</button>`).join('')}<span class="tsync" id="tsync">${trimCanSync()?'Synced with Dropbox':'Saved on this device'}</span></nav><div id="app"></div>`;
   try{const nv=document.getElementById('tbar');if(nv)root.style.setProperty('--tnav',(nv.offsetHeight)+'px')}catch(e){}
   app=$('app');({home,new:setup,measure,results,loops,gliders:glidersView})[view]()}
@@ -416,8 +434,8 @@ const go=v=>{view=v;route();window.scrollTo(0,0)};
 function openRig(){const s=S(),g=(s&&G(s.gid))||G(ST.lastG)||G('g-lyght-l');if(!g||!RIG[g.rig])return;const ov=document.createElement('div');ov.className='rigov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Rigging diagram');
   ov.innerHTML=`<div class="rigbox"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>${esc(g.model)} rigging</b><button type="button" class="quiet" data-rigclose aria-label="Close">✕</button></div>
     <div class="scroll">${rigSvg(g,{})}</div>
-    <div style="display:grid;gap:2px;margin-top:8px;font-size:.82rem">${[0,1,2].map(k=>`<span><i style="display:inline-block;width:14px;height:4px;background:${RCOL[k]};vertical-align:middle;margin-right:6px"></i>AR${k+1}: ${carries(g,'A',k)} · BR${k+1}: ${carries(g,'B',k)}</span>`).join('')}</div>
-    <p class="muted" style="margin:6px 0 0;font-size:.8rem">Half wing, tip left · A risers top, B riser bottom · B12–13 (stabilo) on AR3.</p></div>`;
+    <div style="display:grid;gap:2px;margin-top:8px;font-size:.82rem">${[0,1,2,3].filter(k=>k<3||RIG[g.rig].A.some(t=>t.k===k)).map(k=>`<span><i style="display:inline-block;width:14px;height:4px;background:${RCOL[k]};vertical-align:middle;margin-right:6px"></i>AR${k+1}: ${carries(g,'A',k)}${k<3?` · BR${k+1}: ${carries(g,'B',k)}`:''}</span>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:.8rem">Half wing, tip left · A risers top, B riser bottom.</p></div>`;
   const close=()=>{ov.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')close()};
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-rigclose]'))close()});document.addEventListener('keydown',kd);document.body.appendChild(ov);ov.querySelector('[data-rigclose]').focus()}
 root.addEventListener('click',e=>{if(e.target.closest('[data-rigopen]'))openRig()});
@@ -441,11 +459,11 @@ function home(){const ss=Object.values(ST.sessions).sort((a,b)=>(b.date||'').loc
 /* setup */
 function chips(name,val,opts){return`<div class="seg" role="radiogroup">${opts.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===val}" data-${name}="${esc(v)}">${esc(l)}</button>`).join('')}</div>`}
 const segCss=`<style>#page-trim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink)}#page-trim .seg button{border:0;border-right:1px solid var(--line);min-height:40px;padding:0 12px;font-size:15px}#page-trim .seg button:last-child{border-right:0}#page-trim .seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}#page-trim .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}#page-trim .form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}</style>`;
-function loopGrid(s,key,ro){return`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px">${['L','R'].map(sd=>`<table><thead><tr><th>${SIDE[sd]}</th><th>A riser</th><th>B riser</th></tr></thead><tbody>${[0,1,2].map(g=>`<tr><td>${g+1} <span class="muted">· ${GRN[g]}</span></td>${['A','B'].map(l=>`<td><select data-lp="${sd}${l}${g}" data-k="${key}" ${ro?'disabled':''} aria-label="${SIDE[sd]} ${l}R${g+1}" style="width:100%">${LN.map((n,k)=>`<option value="${k}" ${s.lp[sd][l][g][key]===k?'selected':''}>${n}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>`}
+function loopGrid(s,key,ro){return`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px">${['L','R'].map(sd=>`<table><thead><tr><th>${SIDE[sd]}</th><th>A riser</th><th>B riser</th></tr></thead><tbody>${[0,1,2].map(g=>`<tr><td>${g+1} <span class="muted">· ${GRN()[g]}</span></td>${['A','B'].map(l=>`<td><select data-lp="${sd}${l}${g}" data-k="${key}" ${ro?'disabled':''} aria-label="${SIDE[sd]} ${l}R${g+1}" style="width:100%">${LN.map((n,k)=>`<option value="${k}" ${s.lp[sd][l][g][key]===k?'selected':''}>${n}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>`}
 function setup(){let s=S();const isNew=!s;
-  if(isNew){const g=G(ST.lastG)||G('g-lyght-l');s={id:uid('s-'),gid:g.id,wing:'My '+g.model+' '+g.size,date:today(),hours:'',note:'',tol:10,target:0,lv:defLV(g).slice(),m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:null,created:Date.now()};carry(s)}
+  if(isNew){const g=G(ST.lastG)||G('g-lyght-l');useG(g);s={id:uid('s-'),gid:g.id,wing:'My '+g.model+' '+g.size,date:today(),hours:'',note:'',tol:10,target:0,lv:defLV(g).slice(),m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:null,created:Date.now()};carry(s)}
   const draft=s;const models=[...new Set(gliders().map(g=>g.brand+' '+g.model))];
-  const paint=()=>{const g=G(draft.gid),sizes=gliders().filter(x=>x.brand+' '+x.model===g.brand+' '+g.model);
+  const paint=()=>{const g=G(draft.gid);useG(g);fitM(draft);const sizes=gliders().filter(x=>x.brand+' '+x.model===g.brand+' '+g.model);
   app.innerHTML=segCss+`<div style="padding:26px 0 8px"><h2 class="th1">${isNew?'New trim check':'Check setup'}</h2></div>
   <section class="card"><h3 style="font-size:20px;margin-bottom:10px">Glider</h3>${chips('model',g.brand+' '+g.model,models.map(m=>[m,m]))}<div style="height:8px"></div>${chips('size',g.id,sizes.map(x=>[x.id,x.size]))}
   <p class="muted" style="margin:8px 0 0">Factory reference: ${esc(g.src)}. <button type="button" class="linkb" data-go="gliders">Add another glider</button></p></section>
@@ -471,18 +489,18 @@ function carry(s){const g=G(s.gid),prev=Object.values(ST.sessions).filter(x=>x.w
 /* measure */
 function seq(s){const g=G(s.gid),q=[];['L','R'].forEach(sd=>['A','B'].forEach(l=>{for(let i=0;i<N;i++)if(meas(g,l,i))q.push([sd,l,i])}));return q}
 function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
-  app.innerHTML=segCss+`<style>#page-trim .mhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;padding:22px 0 12px}#page-trim .big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;padding:18px;background:var(--sunk);border:1px solid var(--line)}#page-trim .big .lab{font:700 clamp(40px,9vw,64px)/1 "Work Sans",sans-serif}#page-trim .big input{font:700 clamp(30px,7vw,44px)/1 "JetBrains Mono",monospace;width:100%;min-height:72px;text-align:right;background:var(--surface)}@media(max-width:600px){#page-trim .big{grid-template-columns:1fr}}#page-trim .grid{display:grid;grid-template-columns:52px repeat(13,minmax(0,1fr));gap:3px;margin-top:14px;font:12px "JetBrains Mono",monospace}#page-trim .grid b{font-weight:500;align-self:center;color:var(--muted)}#page-trim .cell{min-height:34px;border:1px solid var(--line);background:var(--surface);padding:0;font:inherit;display:flex;align-items:center;justify-content:center}#page-trim .cell.ok{background:var(--t-mintbg);border-color:var(--t-mint)}#page-trim .cell.out{background:color-mix(in srgb,var(--t-slow) 14%,var(--surface));border-color:var(--t-slow)}#page-trim .cell.sus{background:color-mix(in srgb,var(--t-warn) 22%,var(--surface));border-color:var(--t-warn)}#page-trim .cell.cur{outline:2px solid var(--ink);outline-offset:1px}#page-trim .ent input{width:84px;min-height:40px;text-align:right;font-family:"JetBrains Mono",monospace}</style>
+  app.innerHTML=segCss+`<style>#page-trim .mhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;padding:22px 0 12px}#page-trim .big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;padding:18px;background:var(--sunk);border:1px solid var(--line)}#page-trim .big .lab{font:700 clamp(40px,9vw,64px)/1 "Work Sans",sans-serif}#page-trim .big input{font:700 clamp(30px,7vw,44px)/1 "JetBrains Mono",monospace;width:100%;min-height:72px;text-align:right;background:var(--surface)}@media(max-width:600px){#page-trim .big{grid-template-columns:1fr}}#page-trim .grid{display:grid;grid-template-columns:52px repeat(var(--n,13),minmax(0,1fr));gap:3px;margin-top:14px;font:12px "JetBrains Mono",monospace}#page-trim .grid b{font-weight:500;align-self:center;color:var(--muted)}#page-trim .cell{min-height:34px;border:1px solid var(--line);background:var(--surface);padding:0;font:inherit;display:flex;align-items:center;justify-content:center}#page-trim .cell.ok{background:var(--t-mintbg);border-color:var(--t-mint)}#page-trim .cell.out{background:color-mix(in srgb,var(--t-slow) 14%,var(--surface));border-color:var(--t-slow)}#page-trim .cell.sus{background:color-mix(in srgb,var(--t-warn) 22%,var(--surface));border-color:var(--t-warn)}#page-trim .cell.cur{outline:2px solid var(--ink);outline-offset:1px}#page-trim .ent input{width:84px;min-height:40px;text-align:right;font-family:"JetBrains Mono",monospace}</style>
   <div class="mhead"><div><h2 class="th1">Measure</h2><div class="muted">${esc(s.wing)} · ${esc(g.model+' '+g.size)} · ${esc(s.date)} · <span id="cnt">${filled(s)}/${total(s)}</span> lines</div></div>
   ${chips('mt',mTab,[['guided','Guided'],['table','Table'],['import','Paste / import']])}</div><div id="mbody"></div>
   <div class="row" style="padding-top:18px"><button class="pri" id="toRes">See the profile</button><button class="ghost" data-go="new">Setup &amp; loops</button></div>`;
   app.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{mTab=b.dataset.mt;measure()});$('toRes').onclick=()=>go('results');
   const body=$('mbody');
   if(mTab==='guided'){const paint=()=>{const [sd,l,i]=q[cursor],v=s.m[sd][l][i],f=g[l][i];
-    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${l}${i+1}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Measure from AR3</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">a point</div>`:''}</div>
+    body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${lname(g,l,i)}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Measure from ${(RIG[g.rig]&&RIG[g.rig].aux)||'AR3'}</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">a point</div>`:''}</div>
       <div><label class="muted" for="bigIn">Reading (mm)</label><input id="bigIn" inputmode="decimal" autocomplete="off" value="${v??''}"><div id="live" class="mono" style="min-height:24px;margin-top:6px;text-align:right"></div></div></div>
       ${RIG[g.rig]?`<details class="minirig" style="margin-top:8px" ${ST.miniRig===false?'':'open'}><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Line path</summary>${rigFull(g,l,i,sd)}</details>`:''}
       <div class="row" style="margin-top:10px"><button id="prev">Back</button><button id="skip" class="ghost">Skip</button><button class="pri" id="next" style="margin-left:auto">Next</button></div>
-      <div class="grid" aria-label="Progress">${['L','R'].map(sd2=>['A','B'].map(l2=>`<b>${sd2} ${l2}</b>`+Array.from({length:N},(_,k)=>{const qi=q.findIndex(x=>x[0]===sd2&&x[1]===l2&&x[2]===k);if(qi<0)return'<span></span>';const vv=s.m[sd2][l2][k];const a=aoa(s,sd2,k,false);
+      <div class="grid" aria-label="Progress" style="--n:${N}">${['L','R'].map(sd2=>['A','B'].map(l2=>`<b>${sd2} ${l2}</b>`+Array.from({length:N},(_,k)=>{const qi=q.findIndex(x=>x[0]===sd2&&x[1]===l2&&x[2]===k);if(qi<0)return'<span></span>';const vv=s.m[sd2][l2][k];const a=aoa(s,sd2,k,false);
         const c=vv==null?'':suspicious(s,sd2,l2,k)?'sus':(a!=null&&Math.abs(a-tgt(s))>tol(s))?'out':'ok';return`<button class="cell ${c} ${qi===cursor?'cur':''}" data-q="${qi}" aria-label="${SIDE[sd2]} ${l2}${k+1}${vv!=null?' '+vv:''}">${k+1}</button>`}).join('')).join('')).join('')}</div>
       <p class="muted">Green in tolerance · red out · amber check reading</p>`;
     const mr=body.querySelector('.minirig');if(mr)mr.ontoggle=()=>{ST.miniRig=mr.open;saveLocal()};
@@ -508,7 +526,7 @@ function importText(s,txt){const g=G(s.gid);let n=0,skip=0;
     if(!sd||i<0||i>=N||!v||(m[3]||'').toLowerCase()==='b'||!meas(g,l,i)){skip++;return}s.m[sd][l][i]=parseFloat(v.replace(',','.'));n++});
   if(n)return`Imported ${n} readings${skip?`, skipped ${skip} lines`:''}.`;
   const nums=(txt.match(/\d{4}(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')));const q=seq(s);
-  if(nums.length===q.length||nums.length===52){const order=nums.length===52?[['L','A'],['L','B'],['R','A'],['R','B']].flatMap(([sd,l])=>Array.from({length:N},(_,i)=>[sd,l,i])):q;order.forEach(([sd,l,i],k)=>{if(g[l][i]!=null)s.m[sd][l][i]=nums[k]});return`Imported ${nums.length} readings in order.`}
+  if(nums.length===q.length||nums.length===4*N){const order=nums.length===4*N?[['L','A'],['L','B'],['R','A'],['R','B']].flatMap(([sd,l])=>Array.from({length:N},(_,i)=>[sd,l,i])):q;order.forEach(([sd,l,i],k)=>{if(g[l][i]!=null)s.m[sd][l][i]=nums[k]});return`Imported ${nums.length} readings in order.`}
   return`Nothing matched by line name, and found ${nums.length} numbers (need ${q.length}). `}
 
 /* results */
@@ -524,7 +542,7 @@ function results(){const s=S(),g=G(s.gid);
   <div class="row"><button class="pri" data-go="loops">Plan riser loops</button><button class="ghost" data-go="measure">Back to measuring</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button><button class="ghost" id="csv">Copy CSV for the spreadsheet</button></div><p class="muted" id="csvMsg"></p>`;
   spanChart($('span'),s,'now');symChart($('sym'),s);
   const items=[];['L','R'].forEach(sd=>{for(let i=0;i<N;i++){const a=aoa(s,sd,i,false),gm=gs(s,sd,grp(i),false).aoa;if(a==null||gm==null)continue;if(Math.abs(a-gm)>tol(s)/2)items.push(`${SIDE[sd]} ${i+1}: ${fmt(a-gm)} mm off its riser average (not fixable by riser loops).`)}});
-  ['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=s.m.L[l][i],b=s.m.R[l][i];if(a!=null&&b!=null&&Math.abs(a-b)>tol(s))items.push(`${l}${i+1}: left and right differ by ${Math.abs(a-b)} mm.`)}});
+  ['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=s.m.L[l][i],b=s.m.R[l][i];if(a!=null&&b!=null&&Math.abs(a-b)>tol(s))items.push(`${lname(G(s.gid),l,i)}: left and right differ by ${Math.abs(a-b)} mm.`)}});
   $('cascade').innerHTML=items.length?'<ul style="margin:0;padding-left:20px">'+items.map(t=>`<li>${esc(t)}</li>`).join('')+'</ul>':'<p class="muted">Nothing stands out.</p>';
   $('csv').onclick=async()=>{const r=['side,pos,riser,A,B,A_factory,B_factory,AoA,rel_A,rel_B'];['L','R'].forEach(sd=>{for(let i=0;i<N;i++)r.push([sd,i+1,grp(i)+1,s.m[sd].A[i]??'',s.m[sd].B[i]??'',g.A[i]??'',g.B[i]??'',aoa(s,sd,i,false)??'',rel(s,sd,'A',i,false)??'',rel(s,sd,'B',i,false)??''].join(','))});
     try{await navigator.clipboard.writeText(r.join('\n'));$('csvMsg').textContent='Copied. Paste it into your sheet.'}catch(e){$('csvMsg').textContent='Copy was blocked here.'}}}
@@ -547,11 +565,12 @@ function loops(){const s=S();
   <div class="rg" id="rg"></div>
   <section class="card"><h3 style="font-size:20px">Work list</h3><div id="work"></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div></section>
-  <section class="card" id="lpd"><h3 style="margin:0 0 8px">Loop types at the maillon</h3><img src="trim-loops.jpg" alt="Single loop, girth hitch and double loop on a maillon" style="width:100%;display:block;border-radius:8px"><div class="lpcap">${[1,2,3].map(k=>`<div><b>${LN[k]}</b><span class="mono">${lv(s)[k]} mm</span></div>`).join('')}</div></section>`;
+  <section class="card" id="lpd"><h3 style="margin:0 0 2px">Loop types at the maillon</h3><p class="muted" style="margin:0 0 8px">Values and plan for this check: <b style="color:var(--ink)">${esc(G(s.gid).model+' '+G(s.gid).size)}</b></p><img src="trim-loops.jpg" alt="Single loop, girth hitch and double loop on a maillon" style="width:100%;display:block;border-radius:8px"><div class="lpcap">${[1,2,3].map(k=>`<div><b>${LN[k]}</b><span class="mono">${lv(s)[k]} mm</span></div>`).join('')}</div>
+  ${(()=>{const cur=G(s.gid).model,seen={};gliders().forEach(g=>{if(g.model!==cur&&!seen[g.model])seen[g.model]=defLV(g)});const rows=Object.entries(seen);return rows.length?`<table class="wtab lpo"><thead><tr><th>Other gliders</th><th class="num">single</th><th class="num">girth</th><th class="num">double</th></tr></thead><tbody>${rows.map(([m,v])=>`<tr><td>${esc(m)}</td>${[1,2,3].map(k=>`<td class="num mono">${v[k]}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="font-size:.78rem;margin:6px 0 0">Ozone wings: 11 mm per loop from Ozone’s line sheets; girth and double scaled from it. Photon: your sheet. The real value depends on line and maillon thickness.</p>`:''})()}</section>`;
   spanChart($('span'),s,'plan');symChart($('symL'),s,true,true);
   $('symsw').onclick=()=>{ST.lview=ST.lview==='sym'?'aoa':'sym';saveLocal();$('symsw').setAttribute('aria-pressed',ST.lview==='sym');$('figS').hidden=ST.lview!=='sym';$('stk').classList.toggle('withsym',ST.lview==='sym');charts.forEach(c=>c())};
   let segMark=()=>{};
-  const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc" style="--rc:${RCOL[g]}"><div class="rch"><span class="rcn">${SIDE[sd]} ${g+1}<small>${GRN[g]}</small></span><span class="rcv mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span><span class="ar">→</span><b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></div>
+  const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc" style="--rc:${RCOL[g]}"><div class="rch"><span class="rcn">${SIDE[sd]} ${g+1}<small>${GRN()[g]}</small></span><span class="rcv mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span><span class="ar">→</span><b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></div>
     ${['A','B'].map(l=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c];return`<div class="rrow"><div class="rl"><b>${l}R${g+1}</b><small>${carries(G(s.gid),l,g)}</small></div><div class="tg" role="radiogroup" aria-label="${SIDE[sd]} ${l}R${g+1}: now ${LN[x.c]}, plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" title="${nm}" class="${k===x.c?'now':''}${k===x.p?(x.p===x.c?' keep':' to'):''}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}<svg class="tarr" aria-hidden="true"></svg></div><div class="rd mono">${x.p!==x.c?`${d>0?'+':''}${d}`:''}</div></div>`}).join('')}</div>`}).join('')).join('');
     requestAnimationFrame(()=>$('rg').querySelectorAll('.tg').forEach(tg=>{const a=tg.querySelector('.now'),b=tg.querySelector('.to'),sv=tg.querySelector('.tarr');if(!a||!b){sv.innerHTML='';return}
       const r=tg.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),x1=ra.left+ra.width/2-r.left,x2=rb.left+rb.width/2-r.left,y=13,dir=x2>x1?1:-1;
@@ -598,10 +617,10 @@ function parseOzone(wb,fname){const out=[];let model=(fname||'').replace(/\.(xls
     rows.forEach((r,k)=>{if(h<0&&r){const ia=r.indexOf('A'),ic=r.indexOf('C');if(ia>=0&&ic===ia+2&&r[ia+1]==='B'){h=k;cA=ia;cB=ic}}
       const nm=r&&typeof r[0]==='string'?r[0].trim():'';const mm=nm.match(/^([AB])R(\d)$/);if(mm&&r.some(c=>typeof c==='string'&&/loop/i.test(c)))fl[mm[1]][+mm[2]-1]=1;
       if(k<6&&r&&typeof r[1]==='string'&&/prod/i.test(r[1])&&r[0]==='Prototype')model=r[1].split('_')[0]});
-    if(h<0)return;const A=[],B=[];for(let i=1;i<=N;i++){const r=rows[h+i]||[];const a=+r[cA],b=+r[cB];A.push(a>1000?a:null);B.push(b>1000?b:null)}if(A.filter(Boolean).length>=8)out.push({size:sn.trim(),A,B,fl})});
+    if(h<0)return;const A=[],B=[];for(let i=1;i<=30;i++){const r=rows[h+i]||[];const a=+r[cA],b=+r[cB];if(!(a>1000))break;A.push(a);B.push(b>1000?b:null)}if(A.filter(Boolean).length>=8)out.push({size:sn.trim(),A,B,fl})});
   return{model,sizes:out}}
 function glidersView(){const list=gliders();
-  app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">Glider library</h2><p class="muted">“B” = B-riser line (Ozone column C).</p></div>
+  app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">Glider library</h2><p class="muted">“B” = the rear line on the B riser at each A rib; the Rigging view names it per glider.</p></div>
   <section class="card"><h3 style="font-size:20px;margin-bottom:8px">Add from a manufacturer line chart</h3><p class="muted">Ozone “Line details” .xlsx: all sizes and factory loops.</p>
   <div class="row"><input type="file" id="xf" accept=".xlsx,.xls"><input id="xm" placeholder="Model name (optional)" style="flex:1 1 180px"><input id="xb" value="Ozone" aria-label="Brand" style="width:120px"></div><p id="xmsg" class="muted"></p></section>
   ${[...new Set(list.map(g=>g.brand+' '+g.model))].map(m=>`<section class="card"><h3 style="font-size:22px">${esc(m)}</h3>${list.filter(g=>g.brand+' '+g.model===m).map(g=>`<details style="border-bottom:1px solid var(--line)"><summary style="min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer"><b>${esc(g.size)}</b><span class="muted">${esc(g.src)}</span></summary>
