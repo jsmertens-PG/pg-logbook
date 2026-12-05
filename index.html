@@ -3884,7 +3884,7 @@ const lineDelta=(s,sd,l,i)=>{const [L,k]=riserOf(G(s.gid),l,i);return dl(s,sd,L,
 function carries(g,L,k){const out={A:[],B:[]};['A','B'].forEach(l=>{for(let i=0;i<N;i++){const [r,kk]=riserOf(g,l,i);if(r===L&&kk===k)out[l].push(i+1)}});
   const rng=a=>!a.length?'':a.length===1?a[0]:a[0]+'–'+a[a.length-1];return[out.A.length?'A'+rng(out.A):'',out.B.length?'B'+rng(out.B):''].filter(Boolean).join(', ')}
 const RCOL=['#2e8b74','#c26a1b','#6a4bb3'];
-function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const mini=!!o.mini,X=i=>40+(12-i)*50,YA=[16,85,128,163],YB=[528,455,405,370];
+function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const HL=o.hlc||'var(--ink)',mini=!!o.mini,X=i=>40+(12-i)*50,YA=[16,85,128,163],YB=[528,455,405,370];
   const leafPt=l=>l.leaf==='A'?[X(l.i),l.i<8?205:225]:l.leaf==='B'?[X(l.i),300]:[X(l.i)+12,322];
   const leaves=n=>n.leaf?[n]:n.c.flatMap(leaves);
   const hl=o.hl?`${o.hl[0]}${o.hl[1]}`:null;const onPath=n=>hl&&leaves(n).some(x=>x.leaf+x.i===hl);
@@ -3892,22 +3892,30 @@ function rigSvg(g,o={}){const R=RIG[g.rig];if(!R)return'';const mini=!!o.mini,X=
   const draw=(side,tr)=>{const col=RCOL[tr.k],Y=side==='A'?YA:YB;
     const rootX=side==='A'?(tr.root==='AR3 riser'?430:470):400;
     const walk=(n,px,py,d)=>{let x,y;if(n.leaf){[x,y]=leafPt(n);if(n.leaf==='A'&&n.i<8){y=190}}else{const ls=leaves(n);x=ls.reduce((t,q)=>t+leafPt(q)[0],0)/ls.length;y=Y[d]}
-      const on=onPath(n),op=hl&&!on?.22:1;edges+=`<path d="M${px} ${py}L${x} ${y}" stroke="${on?'var(--ink)':col}" stroke-width="${on?3.2:1.6}" opacity="${op}" fill="none"/>`;
+      const on=onPath(n),op=(hl&&!on)||o.dim?.22:1;edges+=`<path d="M${px} ${py}L${x} ${y}" stroke="${on?HL:col}" stroke-width="${on?3.2*(o.k||1):1.6*(o.k||1)}" opacity="${op}" fill="none"/>`;
       if(!n.leaf&&!mini)labels+=`<text x="${(px+x)/2+(side==='A'?6:6)}" y="${(py+y)/2}" font-size="10" fill="var(--muted)" opacity="${op}">${n.n}</text>`;
       if(n.leaf){const pts=n.leaf==='A'&&n.i<8?[[x-7,214,'a'],[x+7,234,'b']]:[[x,y,'']];
-        if(n.leaf==='A'&&n.i<8)pts.forEach(([qx,qy])=>edges+=`<path d="M${x} ${y}L${qx} ${qy}" stroke="${on?'var(--ink)':col}" stroke-width="${on?3:1.4}" opacity="${op}"/>`);
+        if(n.leaf==='A'&&n.i<8)pts.forEach(([qx,qy])=>edges+=`<path d="M${x} ${y}L${qx} ${qy}" stroke="${on?HL:col}" stroke-width="${on?3*(o.k||1):1.4*(o.k||1)}" opacity="${op}"/>`);
         pts.forEach(([qx,qy,ab],k)=>{const fill=o.dots?o.dots(n.leaf,n.i):null;const big=on&&(n.leaf!=='A'||n.i>=8||ab==='a');
-          dots+=`<circle cx="${qx}" cy="${qy}" r="${big?6.5:4.2}" fill="${fill||'var(--surface)'}" stroke="${on?'var(--ink)':col}" stroke-width="${big?2.5:1.5}" opacity="${hl&&!on?.35:1}"/>`;
+          dots+=`<circle cx="${qx}" cy="${qy}" r="${(big?7:4.2)*(o.k||1)**.6}" fill="${big?HL:(fill||'var(--surface)')}" stroke="${on?HL:col}" stroke-width="${big?2.5:1.5}" opacity="${(hl&&!on)||o.dim?.35:1}"/>`;
           if(!mini&&ab!=='b')labels+=`<text x="${qx+7}" y="${qy+(n.leaf==='C'?12:-6)}" font-size="9" fill="var(--muted)">${n.leaf}${n.i+1}${ab}${n.leaf==='B'&&n.i>=11?' stabilo':''}</text>`})}
       else n.c.forEach(c=>walk(c,x,y,d+1))};
     walk(tr.t,rootX,Y[0],1)};
   R.A.forEach(t=>draw('A',t));R.B.forEach(t=>draw('B',t));
-  const ribs=Array.from({length:N},(_,i)=>`<line x1="${X(i)}" x2="${X(i)}" y1="198" y2="332" stroke="var(--line)"/><text x="${X(i)}" y="${mini?350:350}" text-anchor="middle" font-size="${mini?14:11}" fill="var(--muted)" font-family="var(--font-data)">${i+1}</text>`).join('');
+  const ribs=Array.from({length:N},(_,i)=>`<line x1="${X(i)}" x2="${X(i)}" y1="198" y2="332" stroke="var(--line)"/>`+(o.noNum?'':`<text x="${X(i)}" y="${mini?350:350}" text-anchor="middle" font-size="${mini?14:11}" fill="var(--muted)" font-family="var(--font-data)">${i+1}</text>`)).join('');
+  if(o.inner)return`<rect x="18" y="196" width="656" height="140" fill="var(--sunk)" rx="10"/>${ribs}${edges}${dots}<circle cx="470" cy="16" r="5" fill="var(--ink)"/><circle cx="430" cy="16" r="5" fill="var(--ink)"/><circle cx="400" cy="528" r="5" fill="var(--ink)"/>`;
   const roots=mini?'':`<text x="476" y="14" font-size="12" fill="var(--ink)">A riser</text><text x="424" y="14" font-size="12" fill="var(--ink)" text-anchor="end">AR3 riser</text><text x="408" y="540" font-size="12" fill="var(--ink)">B riser</text>`;
   return`<svg viewBox="0 0 690 548" role="img" aria-label="Rigging of the ${esc(g.model)}, half wing, tip at left, centre at right" style="width:100%;height:auto;display:block${mini?'':';min-width:600px'}">
     <rect x="18" y="196" width="656" height="140" fill="var(--sunk)" rx="10"/>${ribs}${edges}${dots}${labels}${roots}
     <circle cx="470" cy="16" r="5" fill="var(--ink)"/><circle cx="430" cy="16" r="5" fill="var(--ink)"/><circle cx="400" cy="528" r="5" fill="var(--ink)"/>
     ${mini?'':`<text x="22" y="190" font-size="11" fill="var(--muted)">tip</text><text x="668" y="190" font-size="11" fill="var(--muted)" text-anchor="end">centre</text>`}</svg>`}
+function rigFull(g,l,i,sd){if(!RIG[g.rig])return'';const HLC='#e2342b',X=k=>40+(12-k)*50;
+  const half=side=>rigSvg(g,{mini:true,inner:true,noNum:true,k:2.2,hl:side===sd?[l,i]:null,dim:side!==sd,hlc:HLC});
+  const nums=Array.from({length:N},(_,k)=>`<text x="${X(k)}" y="356" text-anchor="middle" font-size="18" fill="var(--muted)" font-family="var(--font-data)">${k+1}</text><text x="${1380-X(k)}" y="356" text-anchor="middle" font-size="18" fill="var(--muted)" font-family="var(--font-data)">${k+1}</text>`).join('');
+  return`<svg viewBox="0 0 1380 548" role="img" aria-label="Whole wing rigging, ${SIDE[sd]} ${l}${i+1} highlighted" style="width:100%;height:auto;display:block">
+    <g>${half('L')}</g><g transform="translate(1380 0) scale(-1 1)">${half('R')}</g>${nums}
+    <line x1="690" x2="690" y1="180" y2="350" stroke="var(--ink)" stroke-dasharray="4 5"/>
+    <text x="24" y="182" font-size="24" font-weight="700" fill="${sd==='L'?HLC:'var(--muted)'}">LEFT</text><text x="1356" y="182" font-size="24" font-weight="700" text-anchor="end" fill="${sd==='R'?HLC:'var(--muted)'}">RIGHT</text></svg>`}
 function rigView(){const s=S(),g=(s&&G(s.gid))||G(ST.rigG)||G('g-lyght-l');let mode=ST.rigMode||'risers',side=ST.rigSide||'L';
   const paint=()=>{const can=!!(s&&G(s.gid)===g);const dots=mode==='risers'||!can?null:(l,i)=>{if(l==='C')return null;const a=aoa(s,side,i,mode==='after');if(a==null)return null;return Math.abs(a-tgt(s))<=tol(s)?'var(--ink)':a>tgt(s)?'var(--t-fast)':'var(--t-slow)'};
     app.innerHTML=segCss+`<div style="padding:24px 0 6px"><h2 class="th1">${esc(g.brand+' '+g.model)} rigging</h2><p class="muted">Half wing, tip left. Colour = riser group.${g.rig&&g.id!=='g-lyght-'+g.size.toLowerCase()?' Photon assumed to share the Lyght’s rigging (same platform).':''}</p></div>
@@ -4068,7 +4076,7 @@ function measure(){const s=S(),g=G(s.gid),q=seq(s);if(cursor>=q.length)cursor=0;
   if(mTab==='guided'){const paint=()=>{const [sd,l,i]=q[cursor],v=s.m[sd][l][i],f=g[l][i];
     body.innerHTML=`<div class="big"><div><div class="muted">${SIDE[sd]} wing · ${(r=>r[0]+'R'+(r[1]+1))(riserOf(g,l,i))} · ${cursor+1} of ${q.length}</div><div class="lab">${SIDE[sd][0]} · ${l}${i+1}</div><div class="muted mono" style="margin-top:6px">factory ${f} mm</div>${l==='B'&&riserOf(g,l,i)[0]==='A'?`<div class="warnc" style="font-size:.9rem;margin-top:4px">Measure from AR3</div>`:''}${l==='A'&&i<8?`<div class="muted" style="font-size:.9rem;margin-top:4px">a point</div>`:''}</div>
       <div><label class="muted" for="bigIn">Reading (mm)</label><input id="bigIn" inputmode="decimal" autocomplete="off" value="${v??''}"><div id="live" class="mono" style="min-height:24px;margin-top:6px;text-align:right"></div></div></div>
-      ${RIG[g.rig]?`<details class="minirig" style="margin-top:8px" ${ST.miniRig===false?'':'open'}><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Line path</summary>${rigSvg(g,{mini:true,hl:[l,i]})}</details>`:''}
+      ${RIG[g.rig]?`<details class="minirig" style="margin-top:8px" ${ST.miniRig===false?'':'open'}><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Line path</summary>${rigFull(g,l,i,sd)}</details>`:''}
       <div class="row" style="margin-top:10px"><button id="prev">Back</button><button id="skip" class="ghost">Skip</button><button class="pri" id="next" style="margin-left:auto">Next</button></div>
       <div class="grid" aria-label="Progress">${['L','R'].map(sd2=>['A','B'].map(l2=>`<b>${sd2} ${l2}</b>`+Array.from({length:N},(_,k)=>{const qi=q.findIndex(x=>x[0]===sd2&&x[1]===l2&&x[2]===k);if(qi<0)return'<span></span>';const vv=s.m[sd2][l2][k];const a=aoa(s,sd2,k,false);
         const c=vv==null?'':suspicious(s,sd2,l2,k)?'sus':(a!=null&&Math.abs(a-tgt(s))>tol(s))?'out':'ok';return`<button class="cell ${c} ${qi===cursor?'cur':''}" data-q="${qi}" aria-label="${SIDE[sd2]} ${l2}${k+1}${vv!=null?' '+vv:''}">${k+1}</button>`}).join('')).join('')).join('')}</div>
