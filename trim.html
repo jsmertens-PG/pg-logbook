@@ -53,6 +53,11 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp .tg button.keep { background: var(--ink); color: var(--bg); border: 2px solid var(--ink); }
 #trimApp .tg button.to { background: var(--t-fast); color: #fff; border: 2px solid var(--t-fast); font-weight: 650; }
 #trimApp .tg .tarr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#trimApp .lhd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 20px 0 10px; }
+#trimApp .lhd .th1 { margin: 0; } #trimApp .lhd p { margin: 2px 0 0; } #trimApp .lhd .quiet { flex: none; margin-top: 4px; }
+#trimApp .seg { display: grid; grid-template-columns: .8fr 1fr 1fr 1.15fr; gap: 3px; padding: 3px; margin-bottom: 10px; border: 1px solid var(--line) !important; border-radius: 12px; background: var(--surface); }
+#trimApp .seg > button, #trimApp .seg > button:hover { min-height: 44px; padding: 4px 6px; border: 0 !important; border-radius: 9px; background: none; box-shadow: none; font-size: .82rem; font-weight: 600; line-height: 1.15; color: var(--ink); }
+#trimApp .seg > button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 #trimApp .sgo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 #trimApp .sgo .sgc, #trimApp .sgo .sgc:hover { display: inline-flex; align-items: center; padding: 6px 12px; min-height: 34px; border-radius: 999px !important; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: none; font-size: .85rem; }
 #trimApp .sgo .sgc.on { border-color: var(--t-fast); background: color-mix(in srgb, var(--t-fast) 8%, var(--surface)); }
@@ -74,7 +79,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp .lpcap { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin-top: 6px; font-size: .9rem; }
 #trimApp .lpcap span { display: block; color: var(--muted); }
 #trimApp .lpc { display: inline-flex; align-items: center; gap: 4px; }
-#trimApp .stickyfig { position: sticky; top: var(--tnav, 56px); z-index: 20; background: var(--card, var(--surface)); padding-top: 8px; padding-bottom: 8px; box-shadow: 0 8px 14px -12px rgba(0,0,0,.35); }
+#trimApp .stickyfig { border-top: 0; position: sticky; top: var(--tnav, 56px); z-index: 20; background: var(--card, var(--surface)); padding-top: 8px; padding-bottom: 8px; box-shadow: 0 8px 14px -12px rgba(0,0,0,.35); }
 #trimApp .stickyfig .fig { height: clamp(220px, 36vw, 320px); }
 #trimApp .stickyfig p { margin: 4px 0 0; font-size: .85rem; }
 #trimApp .wtab th, #trimApp .wtab td { text-align: left; padding: 7px 6px; } #trimApp .wtab td.num { text-align: right; white-space: normal; } #trimApp .wtab .chs { display: block; font-size: .8rem; font-family: var(--font-body); }
@@ -230,7 +235,9 @@ setTimeout(trimSchedulePush,6000);
 const gliders=()=>[...BUILTIN,...Object.values(ST.gliders)];
 const G=id=>gliders().find(g=>g.id===id);
 const S=()=>ST.sessions[ST.cur];
-const lv=s=>s.lv||LV;
+// Loop sizes. Lyght: Ozone's 11 mm per loop; girth hitch and double scaled from the 9/14/18 set (not published by Ozone).
+const LVO=[0,-11,-17,-22],defLV=g=>g&&/lyght/i.test(g.model||'')?LVO:LV;
+const lv=s=>{const d=defLV(G(s.gid));if(!s.lv)return d;if(d===LVO&&s.lv.join()===LV.join())return LVO;return s.lv};
 const dl=(s,sd,l,g)=>{const x=s.lp[sd][l][g],v=lv(s);return v[x.p]-v[x.c]};
 /* schematic of each loop type on a riser maillon (line from above, maillon below) */
 function loopIcon(k,px=64){
@@ -436,7 +443,7 @@ function chips(name,val,opts){return`<div class="seg" role="radiogroup">${opts.m
 const segCss=`<style>#page-trim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink)}#page-trim .seg button{border:0;border-right:1px solid var(--line);min-height:40px;padding:0 12px;font-size:15px}#page-trim .seg button:last-child{border-right:0}#page-trim .seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}#page-trim .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}#page-trim .form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}</style>`;
 function loopGrid(s,key,ro){return`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px">${['L','R'].map(sd=>`<table><thead><tr><th>${SIDE[sd]}</th><th>A riser</th><th>B riser</th></tr></thead><tbody>${[0,1,2].map(g=>`<tr><td>${g+1} <span class="muted">· ${GRN[g]}</span></td>${['A','B'].map(l=>`<td><select data-lp="${sd}${l}${g}" data-k="${key}" ${ro?'disabled':''} aria-label="${SIDE[sd]} ${l}R${g+1}" style="width:100%">${LN.map((n,k)=>`<option value="${k}" ${s.lp[sd][l][g][key]===k?'selected':''}>${n}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>`}
 function setup(){let s=S();const isNew=!s;
-  if(isNew){const g=G(ST.lastG)||G('g-lyght-l');s={id:uid('s-'),gid:g.id,wing:'My '+g.model+' '+g.size,date:today(),hours:'',note:'',tol:10,target:0,lv:LV.slice(),m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:null,created:Date.now()};carry(s)}
+  if(isNew){const g=G(ST.lastG)||G('g-lyght-l');s={id:uid('s-'),gid:g.id,wing:'My '+g.model+' '+g.size,date:today(),hours:'',note:'',tol:10,target:0,lv:defLV(g).slice(),m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:null,created:Date.now()};carry(s)}
   const draft=s;const models=[...new Set(gliders().map(g=>g.brand+' '+g.model))];
   const paint=()=>{const g=G(draft.gid),sizes=gliders().filter(x=>x.brand+' '+x.model===g.brand+' '+g.model);
   app.innerHTML=segCss+`<div style="padding:26px 0 8px"><h2 class="th1">${isNew?'New trim check':'Check setup'}</h2></div>
@@ -447,15 +454,15 @@ function setup(){let s=S();const isNew=!s;
   <details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Loop sizes, tolerance and target</summary><div class="form" style="margin-top:8px">
   <label>Single loop (mm)<input id="lv1" inputmode="decimal" value="${lv(draft)[1]}"></label><label>Girth hitch (mm)<input id="lv2" inputmode="decimal" value="${lv(draft)[2]}"></label><label>Double loop (mm)<input id="lv3" inputmode="decimal" value="${lv(draft)[3]}"></label>
   <label>Tolerance ± (mm)<input id="fTol" inputmode="decimal" value="${tol(draft)}"></label><label>Target AoA (mm, + = faster)<input id="fTgt" inputmode="decimal" value="${tgt(draft)}"></label></div>
-  <p class="muted">Ozone lists the factory loop as 11 mm; your sheet uses 9.</p></details></section>
+  <p class="muted">${defLV(G(draft.gid))===LVO?'Lyght: Ozone’s 11 mm per loop; girth and double scaled from it.':'Ozone lists 11 mm per loop on the Lyght.'}</p></details></section>
   <div class="row" style="padding-top:8px"><button class="pri" id="startBtn">${isNew?'Start measuring':'Save and measure'}</button>${isNew?'':'<button class="ghost" id="delBtn">Delete this check</button>'}</div>`;
-  app.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const x=gliders().find(q=>q.brand+' '+q.model===b.dataset.model);draft.gid=x.id;if(isNew){draft.wing='My '+x.model+' '+x.size;carry(draft)}paint()});
-  app.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{draft.gid=b.dataset.size;const x=G(draft.gid);if(isNew){draft.wing='My '+x.model+' '+x.size;carry(draft)}paint()});
+  app.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const x=gliders().find(q=>q.brand+' '+q.model===b.dataset.model);draft.gid=x.id;if(isNew){draft.wing='My '+x.model+' '+x.size;draft.lv=defLV(x).slice();carry(draft)}paint()});
+  app.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{draft.gid=b.dataset.size;const x=G(draft.gid);if(isNew){draft.wing='My '+x.model+' '+x.size;draft.lv=defLV(x).slice();carry(draft)}paint()});
   $('fWing').onchange=e=>{draft.wing=e.target.value.trim()||draft.wing;if(isNew){carry(draft);paint()}};
   app.querySelectorAll('[data-lp]').forEach(el=>el.onchange=()=>{const [sd,l,g]=[el.dataset.lp[0],el.dataset.lp[1],+el.dataset.lp[2]],x=draft.lp[sd][l][g],was=x.c;x.c=+el.value;if(x.p===was)x.p=x.c;if(!isNew)persist('sessions',draft)});
   if(!isNew)$('delBtn').onclick=e=>{const b=e.target;if(b.dataset.arm){removeObj('sessions',draft.id);ST.cur=null;saveLocal();go('home')}else{b.dataset.arm=1;b.textContent='Tap again to delete'}};
   $('startBtn').onclick=()=>{draft.date=$('fDate').value||today();draft.hours=$('fHours').value;draft.note=$('fNote').value;draft.wing=$('fWing').value.trim()||draft.wing;
-    draft.lv=[0,+$('lv1').value||-9,+$('lv2').value||-14,+$('lv3').value||-18];draft.tol=+$('fTol').value||10;draft.target=+$('fTgt').value||0;delete draft.carryNote;ST.lastG=draft.gid;ST.cur=draft.id;persist('sessions',draft);cursor=0;go('measure')}};
+    {const d=defLV(G(draft.gid));draft.lv=[0,+$('lv1').value||d[1],+$('lv2').value||d[2],+$('lv3').value||d[3]]}draft.tol=+$('fTol').value||10;draft.target=+$('fTgt').value||0;delete draft.carryNote;ST.lastG=draft.gid;ST.cur=draft.id;persist('sessions',draft);cursor=0;go('measure')}};
   paint()}
 function carry(s){const g=G(s.gid),prev=Object.values(ST.sessions).filter(x=>x.wing===s.wing&&x.gid===s.gid&&x.id!==s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0))[0];
   if(prev){s.lp=JSON.parse(JSON.stringify(prev.lp));['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>{x.c=x.p}))); s.lv=lv(prev).slice();s.carryNote=`From your ${prev.date} check, planned loops done.`}
@@ -532,8 +539,8 @@ function loops(){const s=S();
 #page-trim .rrow{display:grid;grid-template-columns:68px minmax(0,1fr) 30px;align-items:end;gap:8px}
 #page-trim .rl{line-height:1.15;padding-bottom:6px}#page-trim .rl b{font-size:.85rem}#page-trim .rl small{display:block;color:var(--muted);font-size:.64rem;white-space:nowrap}
 #page-trim .rd{color:var(--t-fast);font-weight:700;font-size:.82rem;text-align:right;padding-bottom:9px}</style>
-  <div style="padding:24px 0 6px"><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm.</p></div>
-  <div class="row"><button class="pri" id="sug">Suggest loops</button><button class="ghost" id="rst">Reset to current</button><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div><div id="sugMsg"></div>
+  <div class="lhd"><div><h2 class="th1">Plan riser loops</h2><p class="muted">Target ${fmt(tgt(s))} mm</p></div><button type="button" class="quiet" data-rigopen title="Rigging diagram"><svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M2 3h16" stroke="#6a4bb3" stroke-width="2"/><path d="M4 3L9 12M10 3v9M16 3l-6 9" stroke="#2e8b74" stroke-width="1.4" fill="none"/></svg>Rigging</button></div>
+  <div class="seg" role="group" aria-label="Loop plan"><button type="button" data-plan="cur">Current</button><button type="button" data-plan="0">B out first</button><button type="button" data-plan="1">Best fit</button><button type="button" data-plan="2">With symmetry</button></div>
   <section class="card stickyfig ${ST.lview==='sym'?'withsym':''}" id="stk"><button type="button" class="symsw" id="symsw" aria-pressed="${ST.lview==='sym'}"><i></i>Symmetry</button>
     <div class="fig" id="figA"><svg id="span" role="img" aria-label="AoA profile now and after planned loops"></svg></div>
     <div id="figS" ${ST.lview==='sym'?'':'hidden'}><svg id="symL" role="img" aria-label="Symmetry after loops" style="width:100%;display:block"></svg></div><div id="vd"></div></section>
@@ -543,6 +550,7 @@ function loops(){const s=S();
   <section class="card" id="lpd"><h3 style="margin:0 0 8px">Loop types at the maillon</h3><img src="trim-loops.jpg" alt="Single loop, girth hitch and double loop on a maillon" style="width:100%;display:block;border-radius:8px"><div class="lpcap">${[1,2,3].map(k=>`<div><b>${LN[k]}</b><span class="mono">${lv(s)[k]} mm</span></div>`).join('')}</div></section>`;
   spanChart($('span'),s,'plan');symChart($('symL'),s,true,true);
   $('symsw').onclick=()=>{ST.lview=ST.lview==='sym'?'aoa':'sym';saveLocal();$('symsw').setAttribute('aria-pressed',ST.lview==='sym');$('figS').hidden=ST.lview!=='sym';$('stk').classList.toggle('withsym',ST.lview==='sym');charts.forEach(c=>c())};
+  let segMark=()=>{};
   const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc" style="--rc:${RCOL[g]}"><div class="rch"><span class="rcn">${SIDE[sd]} ${g+1}<small>${GRN[g]}</small></span><span class="rcv mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span><span class="ar">→</span><b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></div>
     ${['A','B'].map(l=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c];return`<div class="rrow"><div class="rl"><b>${l}R${g+1}</b><small>${carries(G(s.gid),l,g)}</small></div><div class="tg" role="radiogroup" aria-label="${SIDE[sd]} ${l}R${g+1}: now ${LN[x.c]}, plan">${LN.map((nm,k)=>`<button role="radio" aria-checked="${x.p===k}" title="${nm}" class="${k===x.c?'now':''}${k===x.p?(x.p===x.c?' keep':' to'):''}" data-p="${sd}${l}${g}${k}">${LS[k]}</button>`).join('')}<svg class="tarr" aria-hidden="true"></svg></div><div class="rd mono">${x.p!==x.c?`${d>0?'+':''}${d}`:''}</div></div>`}).join('')}</div>`}).join('')).join('');
     requestAnimationFrame(()=>$('rg').querySelectorAll('.tg').forEach(tg=>{const a=tg.querySelector('.now'),b=tg.querySelector('.to'),sv=tg.querySelector('.tarr');if(!a||!b){sv.innerHTML='';return}
@@ -552,10 +560,9 @@ function loops(){const s=S();
     const rows=[];let nch=0;['L','R'].forEach(sd=>['A','B'].forEach(l=>[0,1,2].forEach(g=>{const x=s.lp[sd][l][g],d=lv(s)[x.p]-lv(s)[x.c],ch=x.p!==x.c;if(ch)nch++;
       rows.push(`<tr class="${ch?'wchg':''}"><td>${SIDE[sd]} ${l}R${g+1}</td><td>${ch?`<span class="lpc">${loopIcon(x.c,38)}${LN[x.c]}</span>`:LN[x.c]}</td><td>${ch?`<span class="lpc">${loopIcon(x.p,38)}${LN[x.p]}</span>`:'no change'}</td><td class="num">${ch?`${d>0?'+':''}${d} mm<span class="chs">${d<0?'shorter':'longer'}</span>`:''}</td></tr>`)})));
     if($('fine')){const fl=fineList(s);$('fine').innerHTML=fl.length?`<table class="wtab"><thead><tr><th>Pos</th><th style="text-align:right">AoA</th><th>Fix (mm)</th><th>or</th></tr></thead><tbody>${fl.map(r=>`<tr><td>${r.pos}</td><td class="num ${cls(r.a,s)}">${fmt(r.a)}</td><td class="mono"><b>${r.main}</b></td><td class="mono muted">${r.alt}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">All within ±${fineOf(s)} mm.</p>`;}
-    $('work').innerHTML=`<p class="muted" style="margin:0 0 6px">${nch?`${nch} change${nch>1?'s':''}`:'No changes'}</p><div class="scroll"><table class="wtab"><thead><tr><th>Riser</th><th>Now</th><th>Plan</th><th style="text-align:right">Change</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;$('vd').innerHTML=rgTable(s,true)};
+    $('work').innerHTML=`<p class="muted" style="margin:0 0 6px">${nch?`${nch} change${nch>1?'s':''}`:'No changes'}</p><div class="scroll"><table class="wtab"><thead><tr><th>Riser</th><th>Now</th><th>Plan</th><th style="text-align:right">Change</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;$('vd').innerHTML=rgTable(s,true);segMark()};
   paint();
   if($('fineIn'))$('fineIn').oninput=e=>{const x=parseFloat(e.target.value);if(x>0){s.fine=x;persist('sessions',s);paint()}};
-  $('rst').onclick=()=>{['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);$('sugMsg').textContent='';paint();charts.forEach(c=>c())};
   const planFor=(pB,sw)=>{const v=lv(s),T=tgt(s),out={},gl=G(s.gid);
     [0,1,2].forEach(g=>{const side={};['L','R'].forEach(sd=>{const st=gs(s,sd,g,false),ca=s.lp[sd].A[g].c,cb=s.lp[sd].B[g].c,pos=[];
         for(let i=0;i<N;i++)if(grp(i)===g){const a=aoa(s,sd,i,false);if(a!=null)pos.push({a,ra:riserOf(gl,'A',i),rb:riserOf(gl,'B',i)})}
@@ -576,10 +583,11 @@ function loops(){const s=S();
     let worst=0;['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const v=gs(c,sd,g,true).aoa;if(v!=null)worst=Math.max(worst,Math.abs(v-tgt(s)))}));return{ch,worst,sym:symWorst(c)}};
   const symWorst=c=>{let w=0;['A','B'].forEach(l=>{for(let i=0;i<N;i++){const a=c.m.L[l][i],b=c.m.R[l][i];if(a!=null&&b!=null)w=Math.max(w,Math.abs((a+lineDelta(c,'L',l,i))-(b+lineDelta(c,'R',l,i))))}});return w};
   const same=(a,b)=>Object.keys(a).every(k=>a[k].pa===b[k].pa&&a[k].pb===b[k].pb);
-  $('sug').onclick=()=>{const opts=[];[['B out first',planFor(true,0)],['Best fit',planFor(false,0)],['With symmetry',planFor(false,.8)]].forEach(([n,P])=>{const o=opts.find(x=>same(x[1],P));if(o)o[0]+=' = '+n;else opts.push([n,P])});
-    const draw=act=>{$('sugMsg').innerHTML=`<div class="sgo">${opts.map(([n,P],k)=>{const inf=planInfo(P);return`<button type="button" class="sgc ${k===act?'on':''}" data-plan="${k}"><b>${n}</b></button>`}).join('')}</div>`;
-      $('sugMsg').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{applyPlan(opts[+b.dataset.plan][1]);draw(+b.dataset.plan)})};
-    applyPlan(opts[0][1]);draw(0)};
+  const PL=[planFor(true,0),planFor(false,0),planFor(false,.8)],isCur=()=>['L','R'].every(sd=>['A','B'].every(l=>s.lp[sd][l].every(x=>x.p===x.c))),
+    isPlan=P=>['L','R'].every(sd=>[0,1,2].every(g=>s.lp[sd].A[g].p===P[sd+g].pa&&s.lp[sd].B[g].p===P[sd+g].pb));
+  segMark=()=>app.querySelectorAll('.seg [data-plan]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plan==='cur'?isCur():isPlan(PL[+b.dataset.plan])));
+  app.querySelectorAll('.seg [data-plan]').forEach(b=>b.onclick=()=>{if(b.dataset.plan==='cur'){['L','R'].forEach(sd=>['A','B'].forEach(l=>s.lp[sd][l].forEach(x=>x.p=x.c)));persist('sessions',s);paint();charts.forEach(c=>c())}else applyPlan(PL[+b.dataset.plan])});
+  segMark();
   $('done').onclick=()=>{const n={id:uid('s-'),gid:s.gid,wing:s.wing,date:today(),hours:s.hours,note:'Re-measure after loop changes',tol:s.tol,target:s.target,lv:lv(s).slice(),parent:s.id,created:Date.now(),
     m:{L:{A:Array(N).fill(null),B:Array(N).fill(null)},R:{A:Array(N).fill(null),B:Array(N).fill(null)}},lp:JSON.parse(JSON.stringify(s.lp))};['L','R'].forEach(sd=>['A','B'].forEach(l=>n.lp[sd][l].forEach(x=>x.c=x.p)));ST.cur=n.id;persist('sessions',n);cursor=0;go('measure')}}
 
