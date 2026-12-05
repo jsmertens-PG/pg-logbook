@@ -70,7 +70,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
 #trimApp table.rgt th.gh { text-align: center; border-bottom: 1px solid var(--line); } #trimApp table.rgt th, #trimApp table.rgt td { padding: 4px 6px; } #trimApp table.rgt { width: auto; min-width: 100%; }
 #trimApp table.vg { width: auto; margin: 6px 0 0; } #trimApp table.vg td, #trimApp table.vg th { padding: 3px 8px; text-align: center; } #trimApp table.vg td:first-child { font-weight: 600; }
 #trimApp .lpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin-top: 6px; }
-#trimApp .lpi { display: flex; gap: 10px; align-items: center; line-height: 1.3; }
+#trimApp .lpi { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; line-height: 1.3; }
 #trimApp .lpc { display: inline-flex; align-items: center; gap: 4px; }
 #trimApp .stickyfig { position: sticky; top: var(--tnav, 56px); z-index: 20; background: var(--card, var(--surface)); padding-top: 8px; padding-bottom: 8px; box-shadow: 0 8px 14px -12px rgba(0,0,0,.35); }
 #trimApp .stickyfig .fig { height: clamp(220px, 36vw, 320px); }
@@ -140,8 +140,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 4px 14px 60px; }
   #trimApp .lbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #trimApp .lbs .seg { display: flex; flex-wrap: nowrap; } #trimApp .lbs .seg button { padding: 0 6px !important; flex: 1 1 auto; }
   #trimApp .minirig svg { max-height: 150px; }
-  #trimApp .lpi svg { width: 42px !important; height: 56px !important; }
-  #trimApp .lpi { font-size: .82rem; gap: 6px; }
+  #trimApp .lpi svg { width: 100% !important; max-width: 140px; height: auto !important; }
+  #trimApp .lpi { font-size: .85rem; gap: 2px; flex-direction: column; text-align: center; }
   #trimApp .lpc svg { width: 22px !important; height: 30px !important; }
   #trimApp .kp { gap: 8px !important; margin: 8px 0 !important; }
   #trimApp .kp b { font-size: 22px !important; }
@@ -250,7 +250,7 @@ function loopIcon(k,px=64){
       const nx=j<n-1?xs[j+1]:x;backs+=back(`M${x} ${bot} C${x+8} ${bot-4} ${nx+6} ${top+4} ${nx} ${top}`)});
     fronts+=cord(`M${xs[n-1]} ${top} C${xs[n-1]+2} ${top-10} 66 30 63 21`);}
   return`<svg viewBox="0 0 120 160" width="${px*120/160}" height="${px}" aria-hidden="true" style="display:block;flex:none">${backs}${mail}${fronts}</svg>`}
-function loopLegend(s){const v=lv(s);return`<div class="lpl">${LN.map((n,k)=>`<div class="lpi">${loopIcon(k,96)}<div><b>${n}</b><br><span class="muted mono">${k?v[k]+' mm':'0 mm'}</span><br><span class="muted" style="font-size:.8rem">${['eye round once','one extra turn','lark’s head hitch','two extra turns'][k]}</span></div></div>`).join('')}</div>
+function loopLegend(s){const v=lv(s);return`<div class="lpl">${LN.map((n,k)=>`<div class="lpi">${loopIcon(k,150)}<div><b>${n}</b><br><span class="muted mono">${k?v[k]+' mm':'0 mm'}</span><br><span class="muted" style="font-size:.8rem">${['eye round once','one extra turn','lark’s head hitch','two extra turns'][k]}</span></div></div>`).join('')}</div>
   <p class="muted" style="margin:6px 0 0;font-size:.8rem"></p>`}
 /* rigging: Ozone two-liner layout (Lyght; Photon assumed the same platform) */
 const T=(n,...c)=>({n,c}),LA=i=>({leaf:'A',i:i-1}),LB=i=>({leaf:'B',i:i-1}),LC=i=>({leaf:'C',i:i-1});
@@ -529,7 +529,7 @@ function loops(){const s=S();
   <div class="rg" id="rg"></div>
   <section class="card"><h3 style="font-size:20px">Work list</h3><div id="work"></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="done">Loops done: re-measure</button></div></section>
-  <details class="card" style="padding:10px 0" id="lpd"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:650">Loop types at the maillon</summary>${loopLegend(s)}</details>`;
+  <section class="card" id="lpd"><h3 style="margin:0 0 6px">Loop types at the maillon</h3>${loopLegend(s)}</section>`;
   spanChart($('span'),s,'plan');symChart($('symL'),s,true,true);
   $('symsw').onclick=()=>{ST.lview=ST.lview==='sym'?'aoa':'sym';saveLocal();$('symsw').setAttribute('aria-pressed',ST.lview==='sym');$('figS').hidden=ST.lview!=='sym';$('stk').classList.toggle('withsym',ST.lview==='sym');charts.forEach(c=>c())};
   const paint=()=>{$('rg').innerHTML=['L','R'].map(sd=>[0,1,2].map(g=>{const n=gs(s,sd,g,false),a=gs(s,sd,g,true);return`<div class="rc" style="--rc:${RCOL[g]}"><div class="rch"><span class="rcn">${SIDE[sd]} ${g+1}<small>${GRN[g]}</small></span><span class="rcv mono"><span class="${cls(n.aoa,s)}">${fmt(n.aoa)}</span><span class="ar">→</span><b class="${cls(a.aoa,s)}">${fmt(a.aoa)}</b></span></div>
