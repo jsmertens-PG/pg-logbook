@@ -417,7 +417,7 @@ function verdict(s,after){const t=tol(s),bad=[];let worst=null;
 const charts=[];const ro=new ResizeObserver(()=>charts.forEach(c=>c()));
 function spanChart(svg,s,mode){const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;const t=tol(s),T=tgt(s),after=mode==='plan'&&anyPlan(s);
   const pts=[];for(let i=N-1;i>=0;i--)pts.push(['L',i]);for(let i=0;i<N;i++)pts.push(['R',i]);
-  let mx=t*1.8;pts.forEach(([sd,i])=>[aoa(s,sd,i,false),aoa(s,sd,i,true)].forEach(v=>{if(v!=null)mx=Math.max(mx,Math.abs(v-T)+3)}));
+  let mx=Math.max(20,t);pts.forEach(([sd,i])=>[aoa(s,sd,i,false),aoa(s,sd,i,true)].forEach(v=>{if(v!=null&&Math.abs(v-T)>mx)mx=Math.abs(v-T)+3}));
   const nar=Wd<520,pl=30,pr=4,pt=18,pb=34,cw=(Wd-pl-pr)/(2*N),y=v=>pt+(H-pt-pb)/2-(v-T)*(H-pt-pb)/(2*mx),y0=y(T),F='font-family="var(--font-data)"';
   let h=`<rect x="${pl}" y="${y(T+t)}" width="${Wd-pl-pr}" height="${y(T-t)-y(T+t)}" fill="var(--t-band)" rx="3"/>`;
   ['L','R'].forEach(sd=>[0,1,2].forEach(g=>{const ks=pts.map(([s2,i],k)=>s2===sd&&grp(i)===g?k:-1).filter(k=>k>=0),x0=pl+Math.min(...ks)*cw,x1=pl+(Math.max(...ks)+1)*cw;h+=`<rect x="${x0+1}" y="${pt}" width="${x1-x0-2}" height="${H-pb-pt}" fill="${RCOL[g]}" opacity=".08"/>`}));
